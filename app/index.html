@@ -368,6 +368,7 @@ h1 { font-size: 1.2rem; }
 .es-list button[aria-selected="true"] { background: var(--sunk); font-weight: 700; }
 .daytbl .site-add { display: inline-block; margin-top: 2px; border: 1px dashed var(--line); background: none; color: var(--accent); border-radius: 6px; padding: 1px 8px; font-size: .75rem; line-height: 1.5; white-space: nowrap; }
 .daytbl .site-note .site-fix { border: 0; background: none; color: var(--accent); text-decoration: underline; font-size: .75rem; padding: 0 0 0 6px; white-space: nowrap; }
+.updbar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 50; display: flex; align-items: center; gap: 10px; background: var(--ink); color: var(--bg); padding: 8px 8px 8px 16px; border-radius: 999px; font-size: .88rem; max-width: calc(100% - 32px); white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
 /* 在庫の数をタップしたときのテンキー */
 .kp-wrap { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 40; display: flex; flex-direction: column; justify-content: flex-end; }
 .kp-back { position: absolute; inset: 0; background: rgba(10, 20, 18, .5); }
@@ -660,7 +661,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28.2</p>
+  <p class="ver">Ver.28.3</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -716,6 +717,7 @@ h1 { font-size: 1.2rem; }
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<div class="updbar" id="updBar" hidden role="status"><span>新しい版があります</span><button class="btn primary small" id="updBtn">更新する</button></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2322,8 +2324,15 @@ h1 { font-size: 1.2rem; }
   boot();
 
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // 新しい版が公開されたら、画面下に「更新する」を出す（入力中に勝手に読み直さないよう、押したときだけ）
+    const hadCtrl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadCtrl) $("updBar").hidden = false; });
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      // アプリに戻ってきたときにも新しい版がないか確かめる（iPhone はアプリを閉じないと読み直さないため）
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    }).catch(() => {});
   }
+  $("updBtn").addEventListener("click", () => location.reload());
 })();
 </script>
 </body>
