@@ -649,7 +649,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28</p>
+  <p class="ver">Ver.28.1</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1928,6 +1928,8 @@ h1 { font-size: 1.2rem; }
   const withPlace = (t, place) => t + (place ? "／現場：" + place : "");
   // 今日の動きの1行に対応する予定の説明（新しい記録は memo、前の記録は予定の済み時刻から探す）
   function eventNote(e) {
+    // テンキーの【数を直す】の記録は「在庫数を修正（前→後）」と表示（ボタンと見分けやすく）
+    if (e.memo === "数を直す") return "在庫数を修正（" + (num(e.qty) - num(e.delta)) + "→" + num(e.qty) + "）";
     if (e.memo) return withPlace(e.memo, e.place);
     const p = state.plansRecent.find((x) => x.status === "done" && x.itemId === e.itemId && Math.abs(num(x.doneAt) - num(e.at)) < 15000);
     return p ? withPlace(planNote(p), p.place) : "";
