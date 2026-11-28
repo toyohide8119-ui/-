@@ -662,7 +662,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28.4</p>
+  <p class="ver">Ver.28.5</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1999,7 +1999,7 @@ h1 { font-size: 1.2rem; }
       const card = el("section", { class: "panel pcard" },
         el("div", { class: "phead" },
           el("h2", {}, name),
-          el("div", { class: "pnow" }, "いま " + now + unit, last ? el("span", {}, "　→　予定後 ", el("b", { class: "sev-" + last.sev }, last.after + unit)) : null)));
+          el("div", { class: "pnow" }, "現在 " + now + unit, last ? el("span", {}, "　→　予定後 ", el("b", { class: "sev-" + last.sev }, last.after + unit)) : null)));
       if (!pr.length) { card.append(el("p", { class: "note" }, "この品目の予定はありません。「＋予定を追加」から登録できます。")); return card; }
       if (state.planItem) {
         // daily projected stock from today to the last plan date
