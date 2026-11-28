@@ -662,7 +662,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28.5</p>
+  <p class="ver">Ver.28.6</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -972,7 +972,7 @@ h1 { font-size: 1.2rem; }
     if (!it) { closeKeypad(); return; }
     const cur = qtyOf(it), unit = it.unit || "", n = kp.digits === "" ? 0 : parseInt(kp.digits, 10);
     $("kpTitle").textContent = it.name || "（名称なし）";
-    $("kpNow").textContent = "いま " + cur + unit;
+    $("kpNow").textContent = "現在 " + cur + unit;
     $("kpNum").textContent = kp.digits === "" ? "0" : kp.digits;
     $("kpNum").classList.toggle("empty", kp.digits === "");
     $("kpUnit").textContent = unit;
@@ -989,7 +989,7 @@ h1 { font-size: 1.2rem; }
             : el("small", {}, cur + " → " + next + unit),
           d.reason && !short ? el("small", { class: "kp-need" }, "理由を入力") : null);
       }));
-      $("kpSet").textContent = n === cur ? "数を直す（いまと同じ数です）" : "数を直す（在庫を " + n + unit + " にする）";
+      $("kpSet").textContent = n === cur ? "数を直す（現在と同じ数です）" : "数を直す（在庫を " + n + unit + " にする）";
       $("kpSet").disabled = n === cur;
     }
     if (kp.step === 3) {
@@ -1567,7 +1567,7 @@ h1 { font-size: 1.2rem; }
       tile("減った", "−" + tDec),
       tile("差し引き", (net > 0 ? "+" : net < 0 ? "−" : "±") + Math.abs(net)),
     ];
-    if (item) tiles.push(tile("いまの数", qtyOf(item)));
+    if (item) tiles.push(tile("現在の数", qtyOf(item)));
     $("hSum").replaceChildren(...tiles);
 
     $("hBarsTitle").textContent = single ? "「" + (names.get(single) || "") + "」の日ごとの増減" : "日ごとの増減（すべての品目の合計）";
@@ -1627,7 +1627,7 @@ h1 { font-size: 1.2rem; }
       });
       const uh = oneUnit ? "（" + oneUnit + "）" : "";
       tbl.replaceChildren(el("table", { class: "aggtbl" },
-        el("thead", {}, el("tr", {}, el("th", {}, "品目"), el("th", {}, "増えた"), el("th", {}, "減った"), el("th", {}, "差引"), el("th", {}, "いま" + uh))),
+        el("thead", {}, el("tr", {}, el("th", {}, "品目"), el("th", {}, "増えた"), el("th", {}, "減った"), el("th", {}, "差引"), el("th", {}, "現在" + uh))),
         el("tbody", {}, ...body)),
         el("p", { class: "note", style: "margin-top:8px" }, "品名をタップすると、その品目のグラフに切り替わります。"));
     }
