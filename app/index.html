@@ -313,21 +313,21 @@ h1 { font-size: 1.2rem; }
 .sev-low { color: var(--warn) !important; }
 .sev-short { color: var(--bad) !important; }
 .prow {
-  /* 1行目：日付・数量・予定後。入りきらないときは「予定後」が次の行の右に回る（はみ出さない） */
-  display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline;
+  /* 上：左に日付・数量（入りきらないときは2段に）、右にボタン。下：業者・現場 */
+  display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center;
   padding: 4px 0 3px; border-top: 1px solid var(--line);
 }
 /* 予定と予定の間は、カードの隙間（8px）を入れずに詰める */
 .pcard > .prow + .prow { margin-top: -8px; }
-.prow .pafter { margin-left: auto; }
-.pbot { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px 8px; min-width: 0; }
-.pbot .pmemo { flex: 1 1 100%; }
-.pbot.tight .pmemo { flex: 1 1 6em; }
+.prow .pmain { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.prow .pact { flex: none; margin-left: auto; }
+.prow > .pmemo { flex: 1 1 100%; }
+.prow .pshort { font-size: .68rem; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
 .pact { gap: 4px; }
 .prow .pkind { white-space: nowrap; }
 .prow .pdate .pill { font-size: .68rem; padding: 0 6px; }
 @media (max-width: 400px) {
-  .prow { column-gap: 5px; }
+  .prow .pmain { column-gap: 6px; }
   .prow .pdate, .prow .pkind, .prow .pafter { font-size: .85rem; }
   .prow .pdate { gap: 3px; }
   .prow .pdate .pill { padding: 0 4px; letter-spacing: 0; }
@@ -671,7 +671,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28.9</p>
+  <p class="ver">Ver.28.10</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -2043,14 +2043,15 @@ h1 { font-size: 1.2rem; }
         const can = el("button", { class: "btn small ghost" }, "取消");
         can.addEventListener("click", () => cancelPlan(p, can));
         card.append(el("div", { class: "prow" + (overdue ? " overdue" : "") },
-          el("div", { class: "pdate" }, dLabel(p.date, true), overdue ? el("span", { class: "pill out" }, "未処理") : p.date === today ? el("span", { class: "pill low" }, "今日") : null),
-          el("div", { class: "pkind " + p.kind }, k.short + " " + (k.sign < 0 ? "−" : "+") + num(p.qty) + unit),
-          el("div", { class: "pafter sev-" + r.sev }, "→ " + r.after + unit, r.sev === "short" ? el("small", {}, "不足") : null),
-          // 業者・現場とボタンを同じ行に（収まらないときはボタンが次の行へ）
-          // 短い説明はボタンの横に、長い説明は1行全部を使ってボタンを次の行に（どちらも行が低くなる方）
-          ((txt) => el("div", { class: "pbot" + (txt.length <= 15 ? " tight" : "") },
-            el("div", { class: "pmemo" }, txt),
-            state.canWrite ? el("div", { class: "pact" }, ed, fin, can) : null))(
+          // 左：日付・数量（狭いときは2段に折り返す）／右：ボタン
+          el("div", { class: "pmain" },
+            el("div", { class: "pdate" }, dLabel(p.date, true), overdue ? el("span", { class: "pill out" }, "未処理") : p.date === today ? el("span", { class: "pill low" }, "今日") : null),
+            el("div", { class: "pkind " + p.kind }, k.short + " " + (k.sign < 0 ? "−" : "+") + num(p.qty) + unit,
+              // この予定で在庫が足りなくなるときだけ「不足」を出す（予定後の数は上の見出しに出ている）
+              r.sev === "short" ? el("span", { class: "pill out pshort" }, "不足") : null)),
+          // ボタンは1行目の右に（収まらないときは次の行の右へ）
+          state.canWrite ? el("div", { class: "pact" }, ed, fin, can) : null,
+          ((txt) => txt ? el("div", { class: "pmemo" }, txt) : null)(
             [p.memo, p.place && "現場：" + p.place, p.createdByName && "登録：" + p.createdByName].filter(Boolean).join("　"))));
       });
       return card;
