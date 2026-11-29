@@ -540,7 +540,7 @@ h1 { font-size: 1.2rem; }
       <select id="hItem" aria-label="品目"><option value="">すべての品目</option></select>
     </div>
     <div class="hsum" id="hSum"></div>
-    <section class="panel">
+    <section class="panel" id="hBarsPanel">
       <h2 id="hBarsTitle">日ごとの増減</h2>
       <div class="legend"><span><i style="background: var(--c-in)"></i>増えた（入荷・補充）</span><span><i style="background: var(--c-out)"></i>減った（使用・出荷）</span></div>
       <div class="chart" id="hBars"></div>
@@ -550,7 +550,7 @@ h1 { font-size: 1.2rem; }
         <h2 id="dayTitle">今日の動き</h2>
         <input type="date" id="evDate" aria-label="日付を選ぶ">
       </div>
-      <p class="note">グラフの棒をタップすると、その日の動きに切り替わります。</p>
+      <p class="note" id="dayNote">グラフの棒をタップすると、その日の動きに切り替わります。</p>
       <div class="chart" id="dayChart"></div>
       <div class="tbl-wrap" id="dayTbl"></div>
     </section>
@@ -665,7 +665,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver">Ver.28.7</p>
+  <p class="ver">Ver.28.8</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1572,6 +1572,10 @@ h1 { font-size: 1.2rem; }
     ];
     if (item) tiles.push(tile("現在の数", qtyOf(item)));
     $("hSum").replaceChildren(...tiles);
+    // 「すべての品目」のときは、合計の数字と日ごとの増減グラフは出さない（品目ごとの増減の表で見る）
+    $("hSum").hidden = !single;
+    $("hBarsPanel").hidden = !single;
+    $("dayNote").hidden = !single;
 
     $("hBarsTitle").textContent = single ? "「" + (names.get(single) || "") + "」の日ごとの増減" : "日ごとの増減（すべての品目の合計）";
     if (!rows.length) {
