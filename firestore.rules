@@ -104,11 +104,15 @@ service cloud.firestore {
     match /events/{id} {
       allow read: if true;
       allow create: if validEvent(request.resource.data);
-      // あとから出庫に取引業者・現場名を付ける・直す・消す（memo と place だけ、memo は「出庫」で始まる形だけ）
-      allow update: if validEvent(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memo', 'place'])
-        && resource.data.delta < 0
-        && request.resource.data.memo.matches('^出庫(：.+)?$');
+      // ① あとから出庫に取引業者・現場名を付ける・直す・消す（memo と place だけ、memo は「出庫」で始まる形だけ）
+      // ② 予定の「出庫」「製造」を、予定の日付の動きに移す（date だけ、前の日付へだけ）
+      allow update: if validEvent(request.resource.data) && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memo', 'place'])
+          && resource.data.delta < 0
+          && request.resource.data.memo.matches('^出庫(：.+)?$'))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date'])
+          && request.resource.data.date < resource.data.date)
+      );
       allow delete: if false;
     }
   }
