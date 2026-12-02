@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>使い方｜みんなの在庫帳</title>
+<meta name="theme-color" content="#1f5a85">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #eef2f1; --surface: #ffffff; --sunk: #e3e9e7; --ink: #16211e; --muted: #5b6a66; --line: #d3dcd9;
+  --accent: #1f5a85; --accent-ink: #ffffff; --ok: #2c7a4b; --warn: #a8670f; --warn-bg: #fbf1df; --bad: #b8400e; --bad-bg: #fbe6dc;
+  --c-in: #2f6fa8; --c-out: #c8761a; --c-swap: #7a4fb0;
+  --f-list: #2f6fa8; --f-hist: #2c8a57; --f-plan: #c8761a;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111816; --surface: #19221f; --sunk: #222d2a; --ink: #e6eeeb; --muted: #97a7a2; --line: #2e3b37;
+    --accent: #6fb0e0; --accent-ink: #0d1a24; --ok: #63c58a; --warn: #e3a648; --warn-bg: #3a2d14; --bad: #f08a5d; --bad-bg: #3d2017;
+    --c-in: #6fa8dd; --c-out: #e69a45; --c-swap: #b08ae0; --f-list: #4f8fca; --f-hist: #45a874; --f-plan: #d99234;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #19221f; --sunk: #222d2a; --ink: #e6eeeb; --muted: #97a7a2; --line: #2e3b37;
+  --accent: #6fb0e0; --accent-ink: #0d1a24; --ok: #63c58a; --warn: #e3a648; --warn-bg: #3a2d14; --bad: #f08a5d; --bad-bg: #3d2017;
+  --c-in: #6fa8dd; --c-out: #e69a45; --c-swap: #b08ae0; --f-list: #4f8fca; --f-hist: #45a874; --f-plan: #d99234;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.75;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+.wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 48px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.back { display: inline-flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  text-decoration: none; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.top .t { font-weight: 700; color: var(--muted); font-size: .9rem; }
+h1 { font-size: 1.6rem; margin: 22px 0 4px; line-height: 1.35; }
+.lead { color: var(--muted); margin: 0 0 18px; }
+h2 { font-size: 1.3rem; margin: 40px 0 12px; padding: 6px 0 6px 12px; border-left: 6px solid var(--accent); line-height: 1.4; scroll-margin-top: 64px; }
+h2.list { border-color: var(--f-list); } h2.hist { border-color: var(--f-hist); } h2.plan { border-color: var(--f-plan); }
+h3 { font-size: 1.08rem; margin: 26px 0 8px; scroll-margin-top: 64px; }
+p { margin: 8px 0; }
+.toc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.toc b { display: block; margin-bottom: 4px; }
+.toc ol { margin: 0; padding-left: 1.4em; }
+.toc li { margin: 4px 0; }
+.toc a { color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+figure { margin: 14px 0; text-align: center; }
+figure img { width: 100%; max-width: 360px; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.08); background: var(--surface); }
+figure.small img { max-width: 300px; }
+figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 10px 0; }
+ol.steps > li { counter-increment: s; position: relative; padding-left: 40px; margin: 12px 0; }
+ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink); font-weight: 700; display: grid; place-items: center; font-size: .9rem; line-height: 1; }
+ul { padding-left: 1.3em; margin: 8px 0; }
+li { margin: 4px 0; }
+.btnlike { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); font-weight: 700; font-size: .92em; white-space: nowrap; line-height: 1.6; }
+.btnlike.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: .82em; font-weight: 700; white-space: nowrap; }
+.tag.low { background: var(--warn-bg); color: var(--warn); }
+.tag.out { background: var(--bad-bg); color: var(--bad); }
+.k-out { color: var(--c-out); font-weight: 700; } .k-in { color: var(--c-in); font-weight: 700; }
+.k-swap { color: var(--c-swap); font-weight: 700; } .k-waste { color: var(--bad); font-weight: 700; }
+.bar { display: inline-block; width: 6px; height: 1.1em; vertical-align: -2px; border-radius: 2px; margin-right: 6px; }
+.tip { background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.tip b:first-child { color: var(--warn); }
+.note { background: var(--sunk); border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: .95rem; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
+th, td { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+th { white-space: nowrap; width: 5.5em; }
+dl.qa dt { font-weight: 700; margin-top: 16px; }
+dl.qa dt::before { content: "Q. "; color: var(--accent); }
+dl.qa dd { margin: 4px 0 0; padding-left: 1.6em; }
+dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-weight: 700; }
+.foot { margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="./">← アプリに戻る</a><span class="t">使い方</span></div>
+
+  <h1>みんなの在庫帳 使い方</h1>
+  <p class="lead">はじめて使う人向けの説明です。上から順に読めば、ひととおり使えるようになります。</p>
+
+  <nav class="toc" aria-label="目次">
+    <b>目次</b>
+    <ol>
+      <li><a href="#about">このアプリでできること</a></li>
+      <li><a href="#first">最初にすること（名前・ホーム画面）</a></li>
+      <li><a href="#list">在庫一覧（数を増やす・減らす）</a></li>
+      <li><a href="#hist">増減の記録（いつ・誰が・いくつ）</a></li>
+      <li><a href="#plan">予定（出庫予約・製造予定）</a></li>
+      <li><a href="#faq">困ったとき</a></li>
+      <li><a href="#words">言葉の意味</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="about">1. このアプリでできること</h2>
+  <ul>
+    <li>グループのみんなで<b>同じ在庫</b>を見て、数を変えられます。</li>
+    <li>だれかが数を変えると、<b>全員の画面にすぐ反映</b>されます。</li>
+    <li>「いつ・誰が・何袋」動かしたかが<b>記録</b>に残ります。</li>
+    <li>先の出庫や製造を<b>予定</b>として入れておくと、在庫がいくつになるか前もって分かります。</li>
+  </ul>
+  <p>画面は上のタブで切り替えます。</p>
+  <table>
+    <tr><th style="color:var(--f-list)">在庫一覧</th><td>今の在庫の数を見る・変える（青のタブ）</td></tr>
+    <tr><th style="color:var(--f-hist)">増減の記録</th><td>これまでの動きを見る（緑のタブ）</td></tr>
+    <tr><th style="color:var(--f-plan)">予定</th><td>これからの出庫・製造を入れる（オレンジのタブ）</td></tr>
+  </table>
+  <p>画面右上の<b style="color:var(--ok)">●リアルタイム同期中</b>は、みんなとつながっている印です。</p>
+
+  <h2 id="first">2. 最初にすること</h2>
+  <h3>① 名前を保存する</h3>
+  <p>はじめて開くと、名前を聞かれます。<b>名前を保存しないと数を変えられません。</b></p>
+  <ol class="steps">
+    <li>名前を入れます。本名でなくても大丈夫です（ニックネームなど、仲間があなただと分かる名前）。</li>
+    <li><span class="btnlike pri">保存</span> を押します。</li>
+  </ol>
+  <figure class="small"><img src="help/name.jpg" alt="名前の入力画面" width="390" height="780" loading="lazy"><figcaption>はじめて開いたときの画面</figcaption></figure>
+  <div class="note">名前は<b>スマホごと</b>に保存されます。iPhone では、Safari で開いたときと、ホーム画面のアイコンから開いたときで別々なので、それぞれで一度保存してください。名前はあとから、在庫一覧のいちばん下「あなたの名前」で変えられます。</div>
+
+  <h3>② ホーム画面に追加する（おすすめ）</h3>
+  <p>アイコンから1回で開けるようになります。</p>
+  <ul>
+    <li><b>iPhone（Safari）</b>：画面下の共有ボタン（□に↑）→「ホーム画面に追加」→「追加」</li>
+    <li><b>Android（Chrome）</b>：右上の︙ →「ホーム画面に追加」（または「アプリをインストール」）</li>
+  </ul>
+
+  <h2 id="list" class="list">3. 在庫一覧</h2>
+  <figure><img src="help/list.jpg" alt="在庫一覧の画面" width="390" height="700" loading="lazy"><figcaption>在庫一覧</figcaption></figure>
+  <table>
+    <tr><th>分類ボタン</th><td><span class="btnlike">すべて</span> <span class="btnlike">DR</span> <span class="btnlike">MP</span> のボタンで、品目をしぼり込めます。品名の【 】の前の文字が分類になります。</td></tr>
+    <tr><th>検索</th><td>品名や保管場所の一部を入れると、その品目だけ出ます。</td></tr>
+    <tr><th>要補充だけ</th><td>在庫切れ・残りわずかの品目だけを出します。</td></tr>
+    <tr><th>＋追加</th><td>新しい品目を登録します（<a href="#add">下で説明</a>）。</td></tr>
+  </table>
+  <h3>色の意味</h3>
+  <ul>
+    <li><span class="bar" style="background:var(--ok)"></span>緑：ふつう</li>
+    <li><span class="bar" style="background:var(--warn)"></span>オレンジ・<span class="tag low">少</span>：残りわずか（決めた目安の数以下）</li>
+    <li><span class="bar" style="background:var(--bad)"></span>赤・<span class="tag out">切れ</span>：在庫が0</li>
+  </ul>
+  <p>在庫切れ・残りわずかの品目は、一覧の上のほうに出ます。予定が入っている品目には「予定後 ◯袋（〜日付）」と、予定を全部終えたあとの数が出ます。</p>
+
+  <h3 id="bump">1つずつ増やす・減らす</h3>
+  <p>数字の左右の <span class="btnlike">−</span> <span class="btnlike">＋</span> を押すと、1つずつ減る・増えます。</p>
+
+  <h3 id="keypad">まとめて数を変える（テンキー）</h3>
+  <p>何袋もまとめて動かすときは、<b>数字そのもの</b>をタップします。</p>
+  <ol class="steps">
+    <li>動かす数を打って <span class="btnlike pri">決定</span> を押します。<br><small>まちがえたら <span class="btnlike">C</span>（全部消す）か <span class="btnlike">⌫</span>（1文字消す）。</small></li>
+    <li>何をしたかを選びます。ボタンには「230 → 210袋」のように、押したあとの数が出ます。</li>
+    <li><span class="k-swap">交換</span>・<span class="k-waste">廃棄</span>を選んだときは理由を入れて、<span class="btnlike pri">記録する</span> を押します。</li>
+  </ol>
+  <figure class="small"><img src="help/kp1.jpg" alt="テンキーで数を入れる画面" width="390" height="451" loading="lazy"><figcaption>① 数を打って「決定」</figcaption></figure>
+  <figure class="small"><img src="help/kp2.jpg" alt="出庫・入庫・交換・廃棄を選ぶ画面" width="390" height="433" loading="lazy"><figcaption>② 何をしたかを選ぶ</figcaption></figure>
+  <table>
+    <tr><th class="k-out">出庫</th><td>出荷・使用などで<b>減る</b>とき</td></tr>
+    <tr><th class="k-in">入庫</th><td>入荷・補充などで<b>増える</b>とき</td></tr>
+    <tr><th class="k-swap">交換</th><td>袋破れなどで交換に使って<b>減る</b>とき（理由が必要）</td></tr>
+    <tr><th class="k-waste">廃棄</th><td>捨てて<b>減る</b>とき（理由が必要）</td></tr>
+    <tr><th>数を直す</th><td>棚卸しなどで、在庫を<b>打った数そのもの</b>に合わせるとき（例：20 と打って押すと在庫が20袋になる）</td></tr>
+  </table>
+  <figure class="small"><img src="help/kp3.jpg" alt="交換の理由を入れる画面" width="390" height="371" loading="lazy"><figcaption>③ 交換・廃棄は理由を入れる。一度使った理由はボタンで選べます</figcaption></figure>
+  <div class="tip"><b>まちがえたとき</b>：記録は消せません。反対の操作で戻してください（例：まちがえて 20袋出庫 → 20袋<span class="k-in">入庫</span>）。</div>
+
+  <h3 id="detail">品目の詳しい情報・直す・消す</h3>
+  <p><b>品名</b>をタップすると、保管場所・最後に変えた時刻と人が出ます。<span class="btnlike">編集・削除</span> から品名・目安の数などを直したり、品目を消したりできます。</p>
+  <figure><img src="help/detail.jpg" alt="品名をタップしたところ" width="390" height="330" loading="lazy"><figcaption>品名をタップしたところ</figcaption></figure>
+
+  <h3 id="add">品目を追加する</h3>
+  <ol class="steps">
+    <li>上の <span class="btnlike pri">＋追加</span> を押します。</li>
+    <li>品名・数量・単位などを入れます。<b>「この数以下で残りわずか」</b>に入れた数が、オレンジ色で知らせる目安になります。</li>
+    <li><span class="btnlike pri">保存</span> を押します。</li>
+  </ol>
+  <figure class="small"><img src="help/add.jpg" alt="品目の追加画面" width="340" height="709" loading="lazy"><figcaption>品目を追加</figcaption></figure>
+  <p>品名を「MP【20㎏】」のように書くと、【 】の前の「MP」が分類ボタンになります。</p>
+
+  <h3>並び順を変える</h3>
+  <p>一覧のいちばん下の <u>並び順を変える</u> を押すと、▲▼ で品目の順番を入れ替えられます。全員の画面で同じ順番になります。</p>
+
+  <h2 id="hist" class="hist">4. 増減の記録</h2>
+  <figure><img src="help/hist.jpg" alt="増減の記録の画面" width="390" height="780" loading="lazy"><figcaption>増減の記録（すべての品目）</figcaption></figure>
+  <ul>
+    <li>上の <span class="btnlike">7日</span> <span class="btnlike">30日</span> <span class="btnlike">90日</span> で、見る期間を選びます。</li>
+    <li>右の欄で品目を選ぶと、その品目だけの記録になります。</li>
+  </ul>
+
+  <h3>今日の動き</h3>
+  <p>その日に数が動いたものが、<b>時刻・品目・増減・変更後の数・変えた人</b>つきで並びます。右上の日付を変えると、ほかの日の動きを見られます。</p>
+  <ul>
+    <li>「交換：袋破れ」「出庫済み：みどり建設」のように、何の動きかも出ます。</li>
+    <li>時刻の上に小さく日付（例：12/1）が出ているのは、<b>あとの日に予定を処理して、予定の日付で記録したもの</b>です（12/1 に押した、という意味）。</li>
+  </ul>
+
+  <h3 id="site">出庫に、あとから取引業者・現場名を付ける</h3>
+  <p>テンキーの出庫や <span class="btnlike">−</span> で減らした行には <span class="btnlike">＋業者・現場</span> が出ます。押すと、取引業者と現場名をあとから付けられます。付けたあとは <u>直す</u> で直したり消したりできます。</p>
+  <figure class="small"><img src="help/site.jpg" alt="取引業者・現場名を付ける画面" width="358" height="506" loading="lazy"><figcaption>リストから選ぶか、入力して「保存」</figcaption></figure>
+
+  <h3>品目を選んだとき</h3>
+  <p>品目を1つ選ぶと、増えた・減った・差し引き・現在の数、<b>日ごとの増減のグラフ</b>、<b>在庫数の推移</b>のグラフが出ます。グラフの棒をタップすると、その日の動きに切り替わります。</p>
+  <figure><img src="help/histItem.jpg" alt="品目を選んだときの増減の記録" width="390" height="780" loading="lazy"><figcaption>品目を選んだとき</figcaption></figure>
+
+  <h3>品目ごとの増減</h3>
+  <p>期間の中で、品目ごとに増えた・減った・差引・現在の数を表で見られます。品名をタップすると、その品目のグラフに切り替わります。</p>
+
+  <h2 id="plan" class="plan">5. 予定</h2>
+  <p>先の出庫（出庫予約）や製造（製造予定）を日付つきで入れておくと、在庫がどう動くか前もって分かります。</p>
+  <figure><img src="help/plan.jpg" alt="予定の画面" width="390" height="760" loading="lazy"><figcaption>予定の一覧</figcaption></figure>
+  <ul>
+    <li>品目ごとに「<b>現在 ◯袋 → 予定後 ◯袋</b>」が出ます。予定後は、予定を全部終えたあとの数です。オレンジは目安以下、赤は足りない、の意味です。</li>
+    <li>予定は日付の順に並びます。<span class="tag out">未処理</span> は日付が過ぎたのにまだ処理していない予定、<span class="tag low">今日</span> は今日の予定です。</li>
+    <li>その予定で在庫が足りなくなるときは、数量の横に <span class="tag out">不足</span> が出ます。</li>
+    <li>左上の欄で品目を選ぶと、その品目だけを見られます（見込み在庫のグラフも出ます）。</li>
+  </ul>
+
+  <h3 id="planadd">予定を追加する</h3>
+  <ol class="steps">
+    <li><span class="btnlike pri">＋予定を追加</span> を押します。</li>
+    <li><b>出庫予約（減る）</b>か<b>製造予定（増える）</b>を選びます。</li>
+    <li>日付・品目・数量を入れます。</li>
+    <li>出庫予約のときは<b>取引業者</b>を入れます。<b>現場名</b>は空でも登録できます。</li>
+    <li><span class="btnlike pri">登録</span> を押します。</li>
+  </ol>
+  <figure class="small"><img src="help/planAdd.jpg" alt="予定を追加する画面" width="340" height="399" loading="lazy"><figcaption>予定を追加</figcaption></figure>
+  <h3>取引業者・現場名のリスト</h3>
+  <p>一度入れた取引業者・現場名は、全員共通のリストに残ります。▼ を押すと、あいうえお順のリストから選べます。文字を入れると、合う名前の候補が出ます。</p>
+  <figure><img src="help/planDrop.jpg" alt="取引業者のリスト" width="390" height="460" loading="lazy"><figcaption>▼ を押すとリストが出る</figcaption></figure>
+  <ul>
+    <li>漢字の名前には「よみ（ひらがな）」が入り、よみの順に並びます。かな漢字変換で入れると、よみは自動で入ります。</li>
+    <li>リストの下の <u>整理</u> から、いらない名前を消したり、よみを直したりできます。</li>
+  </ul>
+
+  <h3 id="planact">予定を処理する（直す・出庫・取消）</h3>
+  <table>
+    <tr><th>直す</th><td>日付・品目・数量・種類・取引業者・現場名を直します。</td></tr>
+    <tr><th>出庫／製造</th><td>実際に出庫・製造したら押します。<b>在庫の数が自動で減る（増える）</b>ので、在庫一覧で数を変える必要はありません。</td></tr>
+    <tr><th>取消</th><td>予定が中止になったときに押します。在庫の数は変わりません。</td></tr>
+  </table>
+  <p><span class="btnlike">出庫</span> <span class="btnlike">取消</span> は、まちがい防止のため<b>2回押し</b>です。1回押すと「本当に出庫する」「本当に取消す」に変わるので、もう1回押すと確定します。</p>
+  <div class="tip"><b>記録される日付</b>：日付が過ぎた予定をあとで処理したときは、<b>予定の日付</b>の動きとして記録されます（例：11/30 の予定を 12/1 に押した → 11/30 に動いたことになる）。まだ先の予定を早めに処理したときは、<b>押した日</b>に記録されます。</div>
+
+  <h3>最近の済み・取消</h3>
+  <p>一覧の下に、2週間以内に処理した予定が出ます。</p>
+  <figure><img src="help/planDone.jpg" alt="最近の済み・取消" width="340" height="151" loading="lazy"><figcaption>最近の済み・取消</figcaption></figure>
+
+  <h2 id="faq">6. 困ったとき</h2>
+  <dl class="qa">
+    <dt>数を変えようとすると、名前を聞かれる</dt>
+    <dd>名前を保存すると変えられるようになります（<a href="#first">2. 最初にすること</a>）。</dd>
+    <dt>画面の上に「アップデート」ボタンが出た</dt>
+    <dd>アプリの新しい版が出ています。押すと新しい画面になります。</dd>
+    <dt>「直した」と聞いたのに、画面が変わらない</dt>
+    <dd>画面右下の <b>Ver.</b> の番号を見てください。古い番号のときは、「アップデート」ボタンを押すか、アプリを完全に閉じてから開き直してください。</dd>
+    <dt>右上が「接続待ち」「オフライン」になっている</dt>
+    <dd>電波が届いていません。そのまま操作しても、つながったときに自動でみんなに反映されます。</dd>
+    <dt>まちがえて数を変えた</dt>
+    <dd>反対の操作で戻してください（出庫しすぎたら入庫する）。数がよく分からなくなったら、テンキーの「数を直す」で正しい数に合わせられます。</dd>
+    <dt>まちがえて予定を「出庫」にした</dt>
+    <dd>在庫一覧で、その品目の数字をタップして同じ数を<span class="k-in">入庫</span>してください。</dd>
+  </dl>
+  <div class="note"><b>大事なこと</b>：このアプリは、URL を知っている人ならだれでも見て変えられます。URL は仲間うちだけで共有してください。</div>
+
+  <h2 id="words">7. 言葉の意味</h2>
+  <table>
+    <tr><th>出庫</th><td>在庫から出すこと（減る）</td></tr>
+    <tr><th>入庫</th><td>在庫に入れること（増える）</td></tr>
+    <tr><th>製造</th><td>作って在庫が増えること</td></tr>
+    <tr><th>目安</th><td>品目ごとに決めた「この数以下で残りわずか」の数</td></tr>
+    <tr><th>要補充</th><td>在庫切れか、残りわずかの品目</td></tr>
+    <tr><th>予定後</th><td>入っている予定を全部終えたあとの在庫の数</td></tr>
+    <tr><th>未処理</th><td>日付が過ぎたのに、まだ「出庫／製造」も「取消」もしていない予定</td></tr>
+  </table>
+
+  <p class="foot"><a class="back" href="./">← アプリに戻る</a></p>
+</div>
+</body>
+</html>
