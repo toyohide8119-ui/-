@@ -687,7 +687,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.29.2</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.29.3</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -937,7 +937,6 @@ h1 { font-size: 1.2rem; }
           state.canWrite ? el("button", { class: "btn small", onclick: () => openForm(it) }, "編集・削除") : null) : null,
       ),
       el("div", { class: "stepper" },
-        state.canWrite ? el("button", { "aria-label": it.name + "を1減らす", onclick: () => bump(it, -1), disabled: qty <= 0 ? "" : null }, "−") : null,
         el("div", { class: "qty" },
           state.canWrite
             ? el("button", {
@@ -945,7 +944,6 @@ h1 { font-size: 1.2rem; }
                 onclick: () => openKeypad(it),
               }, String(qty))
             : el("b", { "aria-label": qty + (it.unit || "") }, String(qty))),
-        state.canWrite ? el("button", { "aria-label": it.name + "を1増やす", onclick: () => bump(it, 1) }, "＋") : null,
       ),
     );
   }
@@ -960,14 +958,6 @@ h1 { font-size: 1.2rem; }
     else toast("保存できませんでした。通信状況を確認してもう一度お試しください");
   }
 
-  function bump(it, delta) {
-    if (!state.db || needName()) return;
-    const next = Math.max(0, qtyOf(it) + delta);
-    state.pending.set(it.id, next);
-    render();
-    clearTimeout(state.timers.get(it.id));
-    state.timers.set(it.id, setTimeout(() => flushQty(it.id), 700));
-  }
   // ---------- テンキー（出庫・入庫・交換・廃棄・数を直す） ----------
   const KP = {
     out:   { label: "出庫", sign: -1, cls: "k-out" },
