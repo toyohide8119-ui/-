@@ -324,8 +324,10 @@ h1 { font-size: 1.2rem; }
 .prow .pact { flex: none; margin-left: auto; }
 .prow > .pmemo { flex: 1 1 100%; font-size: inherit; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
 .prow > .pmemo .pby { font-size: .85em; }
-/* 業者名は見やすく、日付と同じ濃い文字色に */
-.prow > .pmemo .pvendor { color: var(--ink); }
+/* 業者名は見やすく、明るめの緑に（白い背景でも文字のコントラスト 4.5 以上） */
+.prow > .pmemo .pvendor { color: #13863f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prow > .pmemo .pvendor { color: #4ade80; } }
+:root[data-theme="dark"] .prow > .pmemo .pvendor { color: #4ade80; }
 .prow .pshort { font-size: .68rem; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
 .pact { gap: 4px; }
 .prow .pkind { white-space: nowrap; }
@@ -708,7 +710,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.30.2</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.30.3</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
