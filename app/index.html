@@ -322,14 +322,15 @@ h1 { font-size: 1.2rem; }
 .pcard > .prow + .prow { margin-top: -8px; }
 .prow .pmain { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .prow .pact { flex: none; margin-left: auto; }
-.prow > .pmemo { flex: 1 1 100%; }
+.prow > .pmemo { flex: 1 1 100%; font-size: inherit; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
+.prow > .pmemo .pby { font-size: .85em; }
 .prow .pshort { font-size: .68rem; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
 .pact { gap: 4px; }
 .prow .pkind { white-space: nowrap; }
 .prow .pdate .pill { font-size: .68rem; padding: 0 6px; }
 @media (max-width: 400px) {
   .prow .pmain { column-gap: 6px; }
-  .prow .pdate, .prow .pkind, .prow .pafter { font-size: .85rem; }
+  .prow .pdate, .prow .pkind, .prow .pafter, .prow > .pmemo { font-size: .85rem; }
   .prow .pdate { gap: 3px; }
   .prow .pdate .pill { padding: 0 4px; letter-spacing: 0; }
 }
@@ -705,7 +706,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.30.0</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.30.1</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -2268,8 +2269,11 @@ h1 { font-size: 1.2rem; }
               r.sev === "short" ? el("span", { class: "pill out pshort" }, "不足") : null)),
           // ボタンは1行目の右に（収まらないときは次の行の右へ）
           state.canWrite ? el("div", { class: "pact" }, ed, fin, can) : null,
-          ((txt) => txt ? el("div", { class: "pmemo" }, txt) : null)(
-            [p.memo, p.place && "現場：" + p.place, p.createdByName && "登録：" + p.createdByName].filter(Boolean).join("　"))));
+          // 業者・現場は日付と同じ大きさ。登録した人は小さく
+          (p.memo || p.place || p.createdByName) ? el("div", { class: "pmemo" },
+            p.memo ? el("span", {}, p.memo) : null,
+            p.place ? el("span", {}, "現場：" + p.place) : null,
+            p.createdByName ? el("small", { class: "pby" }, "登録：" + p.createdByName) : null) : null));
       });
       return card;
     });
