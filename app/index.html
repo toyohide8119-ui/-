@@ -324,6 +324,8 @@ h1 { font-size: 1.2rem; }
 .prow .pact { flex: none; margin-left: auto; }
 .prow > .pmemo { flex: 1 1 100%; font-size: inherit; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1em; }
 .prow > .pmemo .pby { font-size: .85em; }
+/* 業者名は見やすく、日付と同じ濃い文字色に */
+.prow > .pmemo .pvendor { color: var(--ink); }
 .prow .pshort { font-size: .68rem; padding: 0 6px; margin-left: 4px; vertical-align: 1px; }
 .pact { gap: 4px; }
 .prow .pkind { white-space: nowrap; }
@@ -706,7 +708,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.30.1</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.30.2</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -2271,7 +2273,7 @@ h1 { font-size: 1.2rem; }
           state.canWrite ? el("div", { class: "pact" }, ed, fin, can) : null,
           // 業者・現場は日付と同じ大きさ。登録した人は小さく
           (p.memo || p.place || p.createdByName) ? el("div", { class: "pmemo" },
-            p.memo ? el("span", {}, p.memo) : null,
+            p.memo ? el("span", { class: "pvendor" }, p.memo) : null,
             p.place ? el("span", {}, "現場：" + p.place) : null,
             p.createdByName ? el("small", { class: "pby" }, "登録：" + p.createdByName) : null) : null));
       });
