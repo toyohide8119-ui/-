@@ -93,9 +93,9 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
     <ol>
       <li><a href="#about">このアプリでできること</a></li>
       <li><a href="#first">最初にすること（名前・ホーム画面）</a></li>
+      <li><a href="#plan">予定（出庫予約・製造予定）</a></li>
       <li><a href="#list">在庫一覧（数を増やす・減らす）</a></li>
       <li><a href="#hist">増減の記録（いつ・誰が・いくつ）</a></li>
-      <li><a href="#plan">予定（出庫予約・製造予定）</a></li>
       <li><a href="#faq">困ったとき</a></li>
       <li><a href="#words">言葉の意味</a></li>
     </ol>
@@ -108,11 +108,11 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
     <li>「いつ・誰が・何袋」動かしたかが<b>記録</b>に残ります。</li>
     <li>先の出庫や製造を<b>予定</b>として入れておくと、在庫がいくつになるか前もって分かります。</li>
   </ul>
-  <p>画面は上のタブで切り替えます。</p>
+  <p>画面は上のタブで切り替えます。左から順に、次の3つです。アプリを開くと、まず<b>予定</b>が出ます。</p>
   <table>
+    <tr><th style="color:var(--f-plan)">予定</th><td>これからの出庫・製造を入れる（オレンジのタブ）</td></tr>
     <tr><th style="color:var(--f-list)">在庫一覧</th><td>今の在庫の数を見る・変える（青のタブ）</td></tr>
     <tr><th style="color:var(--f-hist)">増減の記録</th><td>これまでの動きを見る（緑のタブ）</td></tr>
-    <tr><th style="color:var(--f-plan)">予定</th><td>これからの出庫・製造を入れる（オレンジのタブ）</td></tr>
   </table>
   <p>画面右上の<b style="color:var(--ok)">●リアルタイム同期中</b>は、みんなとつながっている印です。</p>
 
@@ -133,7 +133,47 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
     <li><b>Android（Chrome）</b>：右上の︙ →「ホーム画面に追加」（または「アプリをインストール」）</li>
   </ul>
 
-  <h2 id="list" class="list">3. 在庫一覧</h2>
+  <h2 id="plan" class="plan">3. 予定</h2>
+  <p>先の出庫（出庫予約）や製造（製造予定）を日付つきで入れておくと、在庫がどう動くか前もって分かります。</p>
+  <figure><img src="help/plan.jpg" alt="予定の画面" width="390" height="760" loading="lazy"><figcaption>予定の一覧</figcaption></figure>
+  <ul>
+    <li>品目ごとに「<b>現在 ◯袋 → 予定後 ◯袋</b>」が出ます。予定後は、予定を全部終えたあとの数です。オレンジは目安以下、赤は足りない、の意味です。</li>
+    <li>予定は日付の順に並びます。<span class="tag out">未処理</span> は日付が過ぎたのにまだ処理していない予定、<span class="tag low">今日</span> は今日の予定です。</li>
+    <li>その予定で在庫が足りなくなるときは、数量の横に <span class="tag out">不足</span> が出ます。</li>
+    <li>左上の欄で品目を選ぶと、その品目だけを見られます（見込み在庫のグラフも出ます）。</li>
+  </ul>
+
+  <h3 id="planadd">予定を追加する</h3>
+  <ol class="steps">
+    <li><span class="btnlike pri">＋予定を追加</span> を押します。</li>
+    <li><b>出庫予約（減る）</b>か<b>製造予定（増える）</b>を選びます。</li>
+    <li>日付・品目・数量を入れます。</li>
+    <li>出庫予約のときは<b>取引業者</b>を入れます。<b>現場名</b>は空でも登録できます。</li>
+    <li><span class="btnlike pri">登録</span> を押します。</li>
+  </ol>
+  <figure class="small"><img src="help/planAdd.jpg" alt="予定を追加する画面" width="340" height="399" loading="lazy"><figcaption>予定を追加</figcaption></figure>
+  <h3>取引業者・現場名のリスト</h3>
+  <p>一度入れた取引業者・現場名は、全員共通のリストに残ります。▼ を押すと、あいうえお順のリストから選べます。文字を入れると、合う名前の候補が出ます。</p>
+  <figure><img src="help/planDrop.jpg" alt="取引業者のリスト" width="390" height="460" loading="lazy"><figcaption>▼ を押すとリストが出る</figcaption></figure>
+  <ul>
+    <li>漢字の名前には「よみ（ひらがな）」が入り、よみの順に並びます。かな漢字変換で入れると、よみは自動で入ります。</li>
+    <li>リストの下の <u>整理</u> から、いらない名前を消したり、よみを直したりできます。</li>
+  </ul>
+
+  <h3 id="planact">予定を処理する（直す・出庫・取消）</h3>
+  <table>
+    <tr><th>直す</th><td>日付・品目・数量・種類・取引業者・現場名を直します。</td></tr>
+    <tr><th>出庫／製造</th><td>実際に出庫・製造したら押します。<b>在庫の数が自動で減る（増える）</b>ので、在庫一覧で数を変える必要はありません。</td></tr>
+    <tr><th>取消</th><td>予定が中止になったときに押します。在庫の数は変わりません。</td></tr>
+  </table>
+  <p><span class="btnlike">出庫</span> <span class="btnlike">取消</span> は、まちがい防止のため<b>2回押し</b>です。1回押すと「本当に出庫する」「本当に取消す」に変わるので、もう1回押すと確定します。</p>
+  <div class="tip"><b>記録される日付</b>：日付が過ぎた予定をあとで処理したときは、<b>予定の日付</b>の動きとして記録されます（例：11/30 の予定を 12/1 に押した → 11/30 に動いたことになる）。まだ先の予定を早めに処理したときは、<b>押した日</b>に記録されます。</div>
+
+  <h3>最近の済み・取消</h3>
+  <p>一覧の下に、2週間以内に処理した予定が出ます。</p>
+  <figure><img src="help/planDone.jpg" alt="最近の済み・取消" width="340" height="151" loading="lazy"><figcaption>最近の済み・取消</figcaption></figure>
+
+  <h2 id="list" class="list">4. 在庫一覧</h2>
   <figure><img src="help/list.jpg" alt="在庫一覧の画面" width="390" height="700" loading="lazy"><figcaption>在庫一覧</figcaption></figure>
   <table>
     <tr><th>分類ボタン</th><td><span class="btnlike">すべて</span> <span class="btnlike">DR</span> <span class="btnlike">MP</span> のボタンで、品目をしぼり込めます。品名の【 】の前の文字が分類になります。</td></tr>
@@ -187,7 +227,7 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
   <h3>並び順を変える</h3>
   <p>一覧のいちばん下の <u>並び順を変える</u> を押すと、▲▼ で品目の順番を入れ替えられます。全員の画面で同じ順番になります。</p>
 
-  <h2 id="hist" class="hist">4. 増減の記録</h2>
+  <h2 id="hist" class="hist">5. 増減の記録</h2>
   <figure><img src="help/hist.jpg" alt="増減の記録の画面" width="390" height="780" loading="lazy"><figcaption>増減の記録（すべての品目）</figcaption></figure>
   <ul>
     <li>上の <span class="btnlike">7日</span> <span class="btnlike">30日</span> <span class="btnlike">90日</span> で、見る期間を選びます。</li>
@@ -211,46 +251,6 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
 
   <h3>品目ごとの増減</h3>
   <p>期間の中で、品目ごとに増えた・減った・差引・現在の数を表で見られます。品名をタップすると、その品目のグラフに切り替わります。</p>
-
-  <h2 id="plan" class="plan">5. 予定</h2>
-  <p>先の出庫（出庫予約）や製造（製造予定）を日付つきで入れておくと、在庫がどう動くか前もって分かります。</p>
-  <figure><img src="help/plan.jpg" alt="予定の画面" width="390" height="760" loading="lazy"><figcaption>予定の一覧</figcaption></figure>
-  <ul>
-    <li>品目ごとに「<b>現在 ◯袋 → 予定後 ◯袋</b>」が出ます。予定後は、予定を全部終えたあとの数です。オレンジは目安以下、赤は足りない、の意味です。</li>
-    <li>予定は日付の順に並びます。<span class="tag out">未処理</span> は日付が過ぎたのにまだ処理していない予定、<span class="tag low">今日</span> は今日の予定です。</li>
-    <li>その予定で在庫が足りなくなるときは、数量の横に <span class="tag out">不足</span> が出ます。</li>
-    <li>左上の欄で品目を選ぶと、その品目だけを見られます（見込み在庫のグラフも出ます）。</li>
-  </ul>
-
-  <h3 id="planadd">予定を追加する</h3>
-  <ol class="steps">
-    <li><span class="btnlike pri">＋予定を追加</span> を押します。</li>
-    <li><b>出庫予約（減る）</b>か<b>製造予定（増える）</b>を選びます。</li>
-    <li>日付・品目・数量を入れます。</li>
-    <li>出庫予約のときは<b>取引業者</b>を入れます。<b>現場名</b>は空でも登録できます。</li>
-    <li><span class="btnlike pri">登録</span> を押します。</li>
-  </ol>
-  <figure class="small"><img src="help/planAdd.jpg" alt="予定を追加する画面" width="340" height="399" loading="lazy"><figcaption>予定を追加</figcaption></figure>
-  <h3>取引業者・現場名のリスト</h3>
-  <p>一度入れた取引業者・現場名は、全員共通のリストに残ります。▼ を押すと、あいうえお順のリストから選べます。文字を入れると、合う名前の候補が出ます。</p>
-  <figure><img src="help/planDrop.jpg" alt="取引業者のリスト" width="390" height="460" loading="lazy"><figcaption>▼ を押すとリストが出る</figcaption></figure>
-  <ul>
-    <li>漢字の名前には「よみ（ひらがな）」が入り、よみの順に並びます。かな漢字変換で入れると、よみは自動で入ります。</li>
-    <li>リストの下の <u>整理</u> から、いらない名前を消したり、よみを直したりできます。</li>
-  </ul>
-
-  <h3 id="planact">予定を処理する（直す・出庫・取消）</h3>
-  <table>
-    <tr><th>直す</th><td>日付・品目・数量・種類・取引業者・現場名を直します。</td></tr>
-    <tr><th>出庫／製造</th><td>実際に出庫・製造したら押します。<b>在庫の数が自動で減る（増える）</b>ので、在庫一覧で数を変える必要はありません。</td></tr>
-    <tr><th>取消</th><td>予定が中止になったときに押します。在庫の数は変わりません。</td></tr>
-  </table>
-  <p><span class="btnlike">出庫</span> <span class="btnlike">取消</span> は、まちがい防止のため<b>2回押し</b>です。1回押すと「本当に出庫する」「本当に取消す」に変わるので、もう1回押すと確定します。</p>
-  <div class="tip"><b>記録される日付</b>：日付が過ぎた予定をあとで処理したときは、<b>予定の日付</b>の動きとして記録されます（例：11/30 の予定を 12/1 に押した → 11/30 に動いたことになる）。まだ先の予定を早めに処理したときは、<b>押した日</b>に記録されます。</div>
-
-  <h3>最近の済み・取消</h3>
-  <p>一覧の下に、2週間以内に処理した予定が出ます。</p>
-  <figure><img src="help/planDone.jpg" alt="最近の済み・取消" width="340" height="151" loading="lazy"><figcaption>最近の済み・取消</figcaption></figure>
 
   <h2 id="faq">6. 困ったとき</h2>
   <dl class="qa">

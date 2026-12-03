@@ -547,9 +547,9 @@ h1 { font-size: 1.2rem; }
   <div class="banner" id="banner" hidden></div>
 
   <nav class="tabs" role="tablist" aria-label="画面の切り替え">
-    <button role="tab" id="tabList" class="f-list" aria-selected="true" aria-controls="viewList"><svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>在庫一覧</button>
+    <button role="tab" id="tabPlan" class="f-plan" aria-selected="true" aria-controls="viewPlan"><svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>予定</button>
+    <button role="tab" id="tabList" class="f-list" aria-selected="false" aria-controls="viewList"><svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>在庫一覧</button>
     <button role="tab" id="tabHist" class="f-hist" aria-selected="false" aria-controls="viewHist"><svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>増減の記録</button>
-    <button role="tab" id="tabPlan" class="f-plan" aria-selected="false" aria-controls="viewPlan"><svg class="fico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>予定</button>
   </nav>
 
   <section id="viewHist" class="view folder f-hist" role="tabpanel" aria-labelledby="tabHist" hidden>
@@ -586,7 +586,7 @@ h1 { font-size: 1.2rem; }
     </section>
   </section>
 
-  <section id="viewPlan" class="view folder f-plan" role="tabpanel" aria-labelledby="tabPlan" hidden>
+  <section id="viewPlan" class="view folder f-plan" role="tabpanel" aria-labelledby="tabPlan">
     <div class="hctl">
       <select id="pItem" aria-label="品目で絞り込み"></select>
       <button class="btn primary" id="pAddBtn">＋予定を追加</button>
@@ -635,7 +635,7 @@ h1 { font-size: 1.2rem; }
     </section>
   </section>
 
-  <div id="viewList" class="view folder f-list" role="tabpanel" aria-labelledby="tabList">
+  <div id="viewList" class="view folder f-list" role="tabpanel" aria-labelledby="tabList" hidden>
   <section class="summary" aria-label="在庫の概要" hidden>
     <button class="tile" data-filter="all" aria-pressed="true"><span class="k">品目</span><span class="v" id="sumAll">–</span></button>
     <button class="tile warn" data-filter="low" aria-pressed="false"><span class="k">残りわずか</span><span class="v" id="sumLow">–</span></button>
@@ -687,7 +687,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.29.1</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.29.2</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -757,7 +757,7 @@ h1 { font-size: 1.2rem; }
     items: [], filter: "all", q: "", cat: "", group: (() => { try { return localStorage.getItem("zaiko.group") || ""; } catch { return ""; } })(),
     db: null, me: null, myName: "", canWrite: true, editing: null,
     pending: new Map(), timers: new Map(), writing: new Set(),
-    view: "list", hist: [], histMine: new Map(), histChain: new Map(), hDays: 30, hItem: "",
+    view: "plan", hist: [], histMine: new Map(), histChain: new Map(), hDays: 30, hItem: "",
     histLoaded: false, histSubDays: 0, histUnsub: null,
     ev: [], evLoaded: false, evDate: "", evSubDate: "", evUnsub: null,
   };
@@ -2244,7 +2244,8 @@ h1 { font-size: 1.2rem; }
   $("form").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); save(); } });
   $("tabList").addEventListener("click", () => { location.hash = "list"; setView("list"); });
   $("tabHist").addEventListener("click", () => { location.hash = "history"; setView("hist"); });
-  const viewFromHash = () => (location.hash === "#history" ? "hist" : location.hash === "#plan" ? "plan" : "list");
+  // 何も付いていないときは、左端の【予定】を出す
+  const viewFromHash = () => (location.hash === "#history" ? "hist" : location.hash === "#list" ? "list" : "plan");
   window.addEventListener("hashchange", () => setView(viewFromHash()));
   $("tabPlan").addEventListener("click", () => { location.hash = "plan"; setView("plan"); });
   $("pAddBtn").addEventListener("click", () => openPlanForm());
