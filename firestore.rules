@@ -2,6 +2,7 @@ rules_version = '2';
 // みんなの在庫帳 — Firestore のルール
 // 合言葉なし：URL を知っている人は誰でも見て、変更できます。
 // そのかわり、保存できる内容（項目名・文字数・数値）を厳しく制限しています。
+// 例外：済みにした予定を元に戻す（訂正）には、訂正用パスコードが必要です。
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -47,7 +48,8 @@ service cloud.firestore {
 
     function validPlan(d) {
       return d.keys().hasOnly(['date', 'itemId', 'name', 'unit', 'kind', 'qty', 'memo', 'place', 'status',
-                               'createdAt', 'createdBy', 'createdByName', 'doneAt', 'doneBy', 'doneByName'])
+                               'createdAt', 'createdBy', 'createdByName', 'doneAt', 'doneBy', 'doneByName',
+                               'undoneAt', 'undoneByName'])
         && str(d.date, 10) && str(d.itemId, 40) && str(d.name, 60) && str(d.unit, 10)
         && d.kind in ['out', 'make']
         && qty(d.qty) && d.qty > 0
@@ -59,8 +61,24 @@ service cloud.firestore {
         && str(d.createdByName, 20)
         && (!('doneAt' in d) || d.doneAt is number)
         && (!('doneBy' in d) || d.doneBy == null || str(d.doneBy, 40))
-        && (!('doneByName' in d) || str(d.doneByName, 20));
+        && (!('doneByName' in d) || str(d.doneByName, 20))
+        && (!('undoneAt' in d) || d.undoneAt is int)
+        && (!('undoneByName' in d) || str(d.undoneByName, 20));
     }
+
+    // ---- 訂正用パスコード ----
+    // config/undoPub … 塩（だれでも読める）
+    // config/undo    … パスコードから作った照合用の値（だれも読めない）
+    // undoLog        … 訂正・パスコード変更のたびに1件作る証明（だれも読めない）
+    function cfgUndo() { return /databases/$(database)/documents/config/undo; }
+    function logDoc(id) { return /databases/$(database)/documents/undoLog/$(id); }
+    function hex64(v) { return v is string && v.matches('^[0-9a-f]{64}$'); }
+    function proofOk(p) {
+      return hex64(p) && exists(cfgUndo())
+        && hashing.sha256(p).toHexString().lower() == get(cfgUndo()).data.hash;
+    }
+    // その書き込みと同時に、新しく作られた証明があるか
+    function freshLog(id) { return id is string && id.size() <= 120 && !exists(logDoc(id)) && existsAfter(logDoc(id)); }
 
     function validSite(d) {
       return d.keys().hasOnly(['name', 'lastUsed', 'hidden', 'yomi'])
@@ -97,8 +115,40 @@ service cloud.firestore {
 
     match /plans/{id} {
       allow read: if true;
-      allow create, update: if validPlan(request.resource.data);
+      allow create: if validPlan(request.resource.data);
+      // 済みの予定を済み以外に戻すときだけ、同時にパスコードの証明が要る
+      allow update: if validPlan(request.resource.data) && (
+        resource.data.status != 'done' || request.resource.data.status == 'done'
+        || ('undoneAt' in request.resource.data && freshLog('pl_' + id + '_' + string(request.resource.data.undoneAt)))
+      );
       allow delete: if true;
+    }
+
+    match /config/undoPub {
+      allow read: if true;
+      allow create: if validPub(request.resource.data) && !exists(cfgUndo()) && existsAfter(cfgUndo());
+      allow update: if validPub(request.resource.data) && freshLog(getAfter(cfgUndo()).data.chg);
+      allow delete: if false;
+    }
+    function validPub(d) { return d.keys().hasOnly(['salt', 'setAt']) && hex64(d.salt) && d.setAt is number; }
+
+    match /config/undo {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['hash']) && hex64(request.resource.data.hash);
+      allow update: if request.resource.data.keys().hasOnly(['hash', 'chg']) && hex64(request.resource.data.hash)
+        && freshLog(request.resource.data.chg);
+      allow delete: if false;
+    }
+
+    match /undoLog/{id} {
+      allow read: if false;
+      allow create: if request.resource.data.keys().hasOnly(['proof', 'at', 'by', 'byName', 'what'])
+        && proofOk(request.resource.data.proof)
+        && request.resource.data.at is number
+        && (request.resource.data.by == null || str(request.resource.data.by, 40))
+        && str(request.resource.data.byName, 20)
+        && request.resource.data.what in ['plan', 'event', 'change'];
+      allow update, delete: if false;
     }
 
     match /events/{id} {
@@ -113,7 +163,8 @@ service cloud.firestore {
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['date'])
           && request.resource.data.date < resource.data.date)
       );
-      allow delete: if false;
+      // 予定の訂正で、その出庫・製造の記録を消す（同時にパスコードの証明が要る）
+      allow delete: if freshLog('ev_' + id);
     }
   }
 }

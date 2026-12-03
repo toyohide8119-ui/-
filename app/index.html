@@ -348,7 +348,8 @@ h1 { font-size: 1.2rem; }
 .drow { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .drow:first-child { border-top: 0; padding-top: 2px; }
 .ddate { font-weight: 700; white-space: nowrap; font-size: .85rem; }
-.dname { min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 品名は省略しない（白黒・13㎜などの見分けに必要）。長いときは折り返す */
+.dname { min-width: 0; font-weight: 700; overflow-wrap: break-word; line-height: 1.35; }
 .drow .pkind { justify-self: end; white-space: nowrap; font-size: .95rem; font-variant-numeric: tabular-nums; }
 .dmemo { grid-column: 1 / 3; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: .88rem; line-height: 1.35; }
 .dmemo span { overflow-wrap: anywhere; }
@@ -359,6 +360,22 @@ h1 { font-size: 1.2rem; }
 .dres.cancel { background: var(--sunk); color: var(--muted); }
 .drow.cancel .dname, .drow.cancel .dmemo span { color: var(--muted); }
 .drow.cancel .pkind { color: var(--muted); text-decoration: line-through; }
+/* 済みの予定の訂正 */
+.dend { justify-self: end; display: flex; align-items: center; gap: 2px; }
+.dend .linkbtn { padding: 2px 4px; font-size: .78rem; }
+/* スマホ：品名に1行まるごと使う（日付・品名／取引業者など・出庫数／済み・訂正） */
+@media (max-width: 460px) {
+  .drow { grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }
+  .drow .ddate { grid-row: 1; grid-column: 1; }
+  .drow .dname { grid-row: 1; grid-column: 2 / -1; }
+  .drow .pkind { grid-row: 2; grid-column: 3; }
+  .drow .dmemo { grid-row: 2 / span 2; grid-column: 1 / 3; align-self: start; }
+  .drow .dend { grid-row: 3; grid-column: 3; }
+}
+.undo-link { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); margin-top: 4px; padding-top: 2px; }
+.udwhat { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.udlist { margin: 0; padding-left: 1.2em; font-size: .92rem; line-height: 1.6; }
+.udlist .warn { color: var(--warn); }
 .pact { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
 .btn.ghost { background: transparent; }
 #pItem { flex: 1 1 180px; width: auto; min-width: 0; }
@@ -632,6 +649,7 @@ h1 { font-size: 1.2rem; }
     <section class="panel" id="pDonePanel" hidden aria-labelledby="pDoneTitle">
       <h2 id="pDoneTitle">最近の済み・取消（2週間）</h2>
       <div id="pDone"></div>
+      <div class="undo-link"><button class="linkbtn" id="undoPassBtn" type="button">訂正用パスコード</button></div>
     </section>
   </section>
 
@@ -687,7 +705,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.29.3</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.30.0</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -714,6 +732,35 @@ h1 { font-size: 1.2rem; }
       <span class="spacer"></span>
       <button class="btn" id="esCancel">やめる</button>
       <button class="btn primary" id="esSave" disabled>保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="undoModal" hidden role="dialog" aria-modal="true" aria-labelledby="udTitle">
+  <div class="sheet">
+    <h2 id="udTitle">訂正する</h2>
+    <p class="udwhat" id="udWhat"></p>
+    <ul class="udlist" id="udDesc"></ul>
+    <label id="udPassL">訂正用パスコード<input id="udPass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" enterkeyhint="done"></label>
+    <p class="err" id="udErr" hidden></p>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button class="btn" id="udCancel">やめる</button>
+      <button class="btn danger" id="udGo">訂正する</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="passModal" hidden role="dialog" aria-modal="true" aria-labelledby="psTitle">
+  <div class="sheet">
+    <h2 id="psTitle">訂正用パスコード</h2>
+    <p class="note" id="psNote"></p>
+    <label id="psOldL">今のパスコード<input id="psOld" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+    <label>新しいパスコード（数字4〜8けた）<input id="psNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password"></label>
+    <label>新しいパスコード（もう一度）<input id="psNew2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" enterkeyhint="done"></label>
+    <p class="err" id="psErr" hidden></p>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button class="btn" id="psCancel">やめる</button>
+      <button class="btn primary" id="psSave">保存</button>
     </div>
   </div>
 </div>
@@ -1724,6 +1771,7 @@ h1 { font-size: 1.2rem; }
   function subscribePlansRecent() {
     if (!state.db || state.plansRecentSub) return;
     state.plansRecentSub = true;
+    subscribeUndoPub();
     const d = new Date(); d.setDate(d.getDate() - 14);
     state.db.collection("plans").where("date", ">=", dk(d)).onSnapshot((snap) => {
       state.plansRecent = snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter((p) => p.status !== "open");
@@ -2013,6 +2061,157 @@ h1 { font-size: 1.2rem; }
     } catch (e) { writeFailed(e); }
   }
 
+  // ---------- 済みにした予定の訂正（パスコードが要る） ----------
+  // パスコードそのものは保存しない。塩（config/undoPub）＋パスコードから作った証明を、
+  // Firebase のルールが照合用の値（config/undo・だれも読めない）と照らし合わせる。
+  const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const sha256 = async (t) => hexOf(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
+  const randHex = () => hexOf(crypto.getRandomValues(new Uint8Array(32)));
+  const passOk = (t) => /^[0-9]{4,8}$/.test(t);
+  const logBody = (proof, what) => ({ proof, at: Date.now(), by: state.me || null, byName: state.myName || "", what });
+  // サーバーの返事まで待つ（パスコードが違えばここで分かる）。届かないときは時間切れ
+  const commitWait = (b) => Promise.race([b.commit(), new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), 15000))]);
+  function subscribeUndoPub() {
+    if (!state.db || state.undoPubSub) return;
+    state.undoPubSub = true;
+    state.db.collection("config").doc("undoPub").onSnapshot((snap) => { state.undoPub = snap.exists ? snap.data() : null; state.undoPubLoaded = true; },
+      () => { state.undoPubLoaded = true; });
+  }
+  function showErr(id, msg) { $(id).textContent = msg || ""; $(id).hidden = !msg; }
+
+  function openUndo(p) {
+    if (needName()) return;
+    state.undoing = p;
+    const k = KIND[p.kind], unit = p.unit || "", it = state.items.find((i) => i.id === p.itemId);
+    $("udTitle").textContent = "この" + k.short + "を訂正する";
+    $("udWhat").textContent = dLabel(p.date) + "　" + p.name + "　" + k.short + " " + (p.kind === "out" ? "−" : "+") + num(p.qty) + unit;
+    const items = [];
+    if (!state.undoPub) {
+      items.push(el("li", {}, "訂正用パスコードがまだ決まっていません。先にパスコードを決めてください。"));
+    } else {
+      items.push(el("li", {}, "予定の一覧に戻します"));
+      if (it) { const cur = qtyOf(it); items.push(el("li", {}, "在庫を " + cur + " → " + Math.max(0, cur - k.sign * num(p.qty)) + unit + " に戻します")); }
+      else items.push(el("li", { class: "warn" }, "この品目は削除されているため、在庫の数は戻せません"));
+      items.push(el("li", {}, "増減の記録から、この" + k.short + "を消します"));
+    }
+    $("udDesc").replaceChildren(...items);
+    $("udPassL").hidden = !state.undoPub;
+    $("udGo").textContent = state.undoPub ? "訂正する" : "パスコードを決める";
+    $("udGo").disabled = false;
+    $("udPass").value = "";
+    showErr("udErr", "");
+    $("undoModal").hidden = false;
+    if (state.undoPub) setTimeout(() => $("udPass").focus(), 50);
+  }
+  function closeUndo() { $("undoModal").hidden = true; state.undoing = null; }
+
+  async function doUndo() {
+    if (!state.undoPub) { closeUndo(); openPass(); return; }
+    const p = state.undoing; if (!p || !state.db) return;
+    const pass = $("udPass").value.trim();
+    if (!passOk(pass)) { showErr("udErr", "パスコードは数字4〜8けたです"); return; }
+    const db = state.db, k = KIND[p.kind], go = $("udGo");
+    go.disabled = true; go.textContent = "確認中…"; showErr("udErr", "");
+    try {
+      const proof = await sha256(state.undoPub.salt + ":" + pass);
+      // この予定を済みにしたときの記録を探す（同じ品目・同じ向き・押した時刻がいちばん近いもの）
+      const doneAt = num(p.doneAt), note = planNote(p);
+      const days = [...new Set([p.date, doneAt ? dk(new Date(doneAt)) : p.date])];
+      let evs = [];
+      for (const d of days) {
+        const snap = await db.collection("events").where("date", "==", d).get();
+        evs = evs.concat(snap.docs.map((x) => ({ id: x.id, ...x.data() })));
+      }
+      const ev = evs.filter((e) => e.itemId === p.itemId && Math.sign(num(e.delta)) === k.sign && doneAt && Math.abs(num(e.at) - doneAt) < 60000)
+        .sort((a, b) => ((a.memo === note ? 0 : 1) - (b.memo === note ? 0 : 1)) || Math.abs(num(a.at) - doneAt) - Math.abs(num(b.at) - doneAt))[0];
+
+      const now = Date.now(), b = db.batch();
+      const plan = { ...p }; delete plan.id; delete plan.doneAt; delete plan.doneBy; delete plan.doneByName;
+      Object.assign(plan, { status: "open", undoneAt: now, undoneByName: state.myName || "" });
+      b.set(db.collection("undoLog").doc("pl_" + p.id + "_" + now), logBody(proof, "plan"));
+      b.set(db.collection("plans").doc(p.id), plan);
+
+      const it = state.items.find((i) => i.id === p.itemId);
+      const d = ev ? num(ev.delta) : k.sign * num(p.qty);
+      let back = null;
+      if (it) {
+        clearTimeout(state.timers.get(it.id)); state.pending.delete(it.id);
+        back = Math.max(0, num(it.qty) - d);
+        b.update(db.collection("items").doc(it.id), { qty: back, ...stamp() });
+      }
+      let hid = null;
+      if (ev) {
+        b.set(db.collection("undoLog").doc("ev_" + ev.id), logBody(proof, "event"));
+        b.delete(db.collection("events").doc(ev.id));
+        hid = ev.date + "_" + ev.itemId + "_" + (ev.by || "anon");
+        const hs = await db.collection("history").doc(hid).get();
+        if (hs.exists) {
+          const h = hs.data();
+          b.set(db.collection("history").doc(hid), { ...h,
+            inc: Math.max(0, num(h.inc) - Math.max(0, d)), dec: Math.max(0, num(h.dec) - Math.max(0, -d)),
+            endQty: Math.max(0, num(h.endQty) - d), at: now });
+        }
+      }
+      await commitWait(b);
+      if (hid) state.histMine.delete(hid);
+      closeUndo();
+      toast("訂正しました。「" + p.name + "」を予定に戻しました" + (back != null ? "（在庫 " + back + (p.unit || "") + "）" : "") + (ev ? "" : "。増減の記録は見つからなかったので、そのままです"));
+    } catch (e) {
+      go.disabled = false; go.textContent = "訂正する";
+      if (e && e.code === "permission-denied") showErr("udErr", "パスコードが違います");
+      else if (e && e.code === "timeout") showErr("udErr", "通信できませんでした。電波のよい所でもう一度お試しください");
+      else showErr("udErr", "訂正できませんでした。もう一度お試しください");
+    }
+  }
+
+  function openPass() {
+    if (needName()) return;
+    if (!state.undoPubLoaded) { toast("読み込み中です。少し待ってからもう一度押してください"); return; }
+    const change = !!state.undoPub;
+    state.passMode = change ? "change" : "set";
+    $("psTitle").textContent = change ? "訂正用パスコードを変える" : "訂正用パスコードを決める";
+    $("psNote").textContent = change
+      ? "今のパスコードを知っている人だけが変えられます。"
+      : "済みにした予定を元に戻す（訂正する）ときに使います。訂正を任せる人にだけ教えてください。";
+    $("psOldL").hidden = !change;
+    ["psOld", "psNew", "psNew2"].forEach((id) => ($(id).value = ""));
+    showErr("psErr", "");
+    $("psSave").disabled = false; $("psSave").textContent = "保存";
+    $("passModal").hidden = false;
+    setTimeout(() => $(change ? "psOld" : "psNew").focus(), 50);
+  }
+  function closePass() { $("passModal").hidden = true; }
+
+  async function savePass() {
+    const change = state.passMode === "change";
+    const old = $("psOld").value.trim(), nw = $("psNew").value.trim(), nw2 = $("psNew2").value.trim();
+    if (change && !passOk(old)) { showErr("psErr", "今のパスコードを入れてください（数字4〜8けた）"); return; }
+    if (!passOk(nw)) { showErr("psErr", "新しいパスコードは数字4〜8けたにしてください"); return; }
+    if (nw !== nw2) { showErr("psErr", "新しいパスコードが2回とも同じになっていません"); return; }
+    const db = state.db, cfg = db.collection("config"), sv = $("psSave");
+    sv.disabled = true; sv.textContent = "保存中…"; showErr("psErr", "");
+    try {
+      const salt = randHex(), hash = await sha256(await sha256(salt + ":" + nw));
+      const b = db.batch();
+      if (change) {
+        const chg = "chg_" + Date.now() + "_" + randHex().slice(0, 8);
+        b.set(db.collection("undoLog").doc(chg), logBody(await sha256(state.undoPub.salt + ":" + old), "change"));
+        b.set(cfg.doc("undo"), { hash, chg });
+      } else {
+        b.set(cfg.doc("undo"), { hash });
+      }
+      b.set(cfg.doc("undoPub"), { salt, setAt: Date.now() });
+      await commitWait(b);
+      closePass();
+      toast("訂正用パスコードを保存しました");
+    } catch (e) {
+      sv.disabled = false; sv.textContent = "保存";
+      if (e && e.code === "permission-denied") showErr("psErr", change ? "今のパスコードが違います" : "ほかの人がすでにパスコードを決めています。画面を開き直してください");
+      else if (e && e.code === "timeout") showErr("psErr", "通信できませんでした。電波のよい所でもう一度お試しください");
+      else showErr("psErr", "保存できませんでした。もう一度お試しください");
+    }
+  }
+
   function renderPlans() {
     renderSites();
     if (state.view !== "plan") return;
@@ -2089,7 +2288,9 @@ h1 { font-size: 1.2rem; }
         el("div", { class: "dmemo" }, p.memo ? el("span", {}, p.memo) : p.kind === "out" && !p.place ? el("span", { class: "none" }, "取引業者なし") : null,
           p.place ? el("span", {}, "現場：" + p.place) : null,
           p.doneByName ? el("small", { class: "dby" }, p.doneByName) : null),
-        el("span", { class: "dres " + (done ? "done" : "cancel") }, done ? KIND[p.kind].done : "取消"));
+        el("div", { class: "dend" },
+          el("span", { class: "dres " + (done ? "done" : "cancel") }, done ? KIND[p.kind].done : "取消"),
+          done && state.canWrite ? el("button", { class: "linkbtn", type: "button", "aria-label": p.name + " の" + KIND[p.kind].short + "を訂正", onclick: () => openUndo(p) }, "訂正") : null));
     }));
   }
 
@@ -2211,6 +2412,20 @@ h1 { font-size: 1.2rem; }
   $("esCancel").addEventListener("click", closeEventSite);
   $("esModal").addEventListener("click", (e) => { if (e.target === $("esModal")) closeEventSite(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("esModal").hidden) closeEventSite(); });
+  $("udGo").addEventListener("click", doUndo);
+  $("udCancel").addEventListener("click", closeUndo);
+  $("undoModal").addEventListener("click", (e) => { if (e.target === $("undoModal")) closeUndo(); });
+  $("udPass").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); doUndo(); } });
+  $("undoPassBtn").addEventListener("click", openPass);
+  $("psSave").addEventListener("click", savePass);
+  $("psCancel").addEventListener("click", closePass);
+  $("passModal").addEventListener("click", (e) => { if (e.target === $("passModal")) closePass(); });
+  $("psNew2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); savePass(); } });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("undoModal").hidden) closeUndo();
+    if (!$("passModal").hidden) closePass();
+  });
   $("kpKeys").replaceChildren(...["7", "8", "9", "4", "5", "6", "1", "2", "3", "C", "0", "⌫"].map((k) =>
     el("button", { class: /[0-9]/.test(k) ? "" : "fn", "aria-label": k === "⌫" ? "1文字消す" : k === "C" ? "全部消す" : k, onclick: () => kpKey(k) }, k)));
   $("kpOk").addEventListener("click", () => { if (kp.digits !== "") kpStep(2); });

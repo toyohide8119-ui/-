@@ -171,7 +171,17 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
 
   <h3>最近の済み・取消</h3>
   <p>一覧の下に、2週間以内に処理した予定が出ます。</p>
-  <figure><img src="help/planDone.jpg" alt="最近の済み・取消" width="340" height="151" loading="lazy"><figcaption>最近の済み・取消</figcaption></figure>
+  <figure><img src="help/planDone.jpg" alt="最近の済み・取消" width="340" height="213" loading="lazy"><figcaption>最近の済み・取消</figcaption></figure>
+
+  <h3 id="undo">まちがえて「出庫」「製造」にしたとき（訂正）</h3>
+  <p>最近の済み・取消の <u>訂正</u> を押して、<b>訂正用パスコード</b>を入れると、なかったことにできます。</p>
+  <ul>
+    <li>予定の一覧に戻ります。</li>
+    <li>在庫の数が、押す前の数に戻ります。</li>
+    <li>増減の記録から、その出庫（製造）が消えます。</li>
+  </ul>
+  <figure class="small"><img src="help/undo.jpg" alt="訂正の画面" width="358" height="336" loading="lazy"><figcaption>パスコードを入れて「訂正する」</figcaption></figure>
+  <div class="tip"><b>訂正用パスコード</b>：訂正できるのは、パスコードを知っている人だけです。最初に一度、最近の済み・取消のいちばん下の <u>訂正用パスコード</u> から決めてください（数字4〜8けた）。訂正を任せる人にだけ教えてください。変えるときも同じところから、今のパスコードを入れて変えられます。<br>「取消」にした予定は訂正できません。もう一度予定を追加してください。</div>
 
   <h2 id="list" class="list">4. 在庫一覧</h2>
   <figure><img src="help/list.jpg" alt="在庫一覧の画面" width="390" height="700" loading="lazy"><figcaption>在庫一覧</figcaption></figure>
@@ -261,8 +271,10 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
     <dd>電波が届いていません。そのまま操作しても、つながったときに自動でみんなに反映されます。</dd>
     <dt>まちがえて数を変えた</dt>
     <dd>反対の操作で戻してください（出庫しすぎたら入庫する）。数がよく分からなくなったら、テンキーの「数を直す」で正しい数に合わせられます。</dd>
-    <dt>まちがえて予定を「出庫」にした</dt>
-    <dd>在庫一覧で、その品目の数字をタップして同じ数を<span class="k-in">入庫</span>してください。</dd>
+    <dt>まちがえて予定を「出庫」「製造」にした</dt>
+    <dd>訂正用パスコードを知っている人に、<a href="#undo">訂正</a>をお願いしてください。予定に戻り、在庫の数と記録も元に戻ります。</dd>
+    <dt>訂正用パスコードを忘れた</dt>
+    <dd>アプリからは見ることも消すこともできません。アプリを管理している人が、Firebase の画面（Firestore Database）で <b>config</b> の中の <b>undo</b> と <b>undoPub</b> を削除すると、もう一度決め直せます。</dd>
   </dl>
   <div class="note"><b>大事なこと</b>：このアプリは、URL を知っている人ならだれでも見て変えられます。URL は仲間うちだけで共有してください。</div>
 
