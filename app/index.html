@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.0</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.1</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -750,6 +750,18 @@ h1 { font-size: 1.2rem; }
       <span class="spacer"></span>
       <button class="btn" id="esCancel">やめる</button>
       <button class="btn primary" id="esSave" disabled>保存</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="pcModal" hidden role="dialog" aria-modal="true" aria-labelledby="pcTitle">
+  <div class="sheet">
+    <h2 id="pcTitle">この予定を出庫にしますか？</h2>
+    <p class="udwhat" id="pcWhat"></p>
+    <ul class="udlist" id="pcDesc"></ul>
+    <div class="actions">
+      <span class="spacer"></span>
+      <button class="btn big" id="pcCancel" type="button">やめる</button>
+      <button class="btn primary big" id="pcGo" type="button">出庫する</button>
     </div>
   </div>
 </div>
@@ -2055,9 +2067,41 @@ h1 { font-size: 1.2rem; }
     const p = state.plansRecent.find((x) => x.status === "done" && x.itemId === e.itemId && Math.abs(num(x.doneAt) - num(e.at)) < 15000);
     return p ? withPlace(planNote(p), p.place) : "";
   }
-  async function finishPlan(p, btn) {
+  // ---------- 予定の「出庫／製造」「取消」：確認の画面を出してから実行する ----------
+  function openPlanConfirm(p, action) {
     if (needName()) return;
-    if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "本当に" + KIND[p.kind].short + "する"; return; }
+    const k = KIND[p.kind], unit = p.unit || "", it = state.items.find((i) => i.id === p.itemId);
+    if (action === "finish" && !it) { toast("この品目は削除されています。取消にしてください"); return; }
+    state.pc = { p, action };
+    const fin = action === "finish";
+    $("pcTitle").textContent = fin ? "この予定を" + k.short + "にしますか？" : "この予定を取消しますか？";
+    $("pcWhat").textContent = dLabel(p.date, true) + "　" + p.name + "　" + k.short + " " + (k.sign < 0 ? "−" : "+") + num(p.qty) + unit;
+    const li = [];
+    if (p.memo) li.push(el("li", {}, p.memo));
+    if (p.place) li.push(el("li", {}, "現場：" + p.place));
+    if (fin) {
+      const cur = qtyOf(it);
+      li.push(el("li", {}, "在庫を " + cur + " → " + Math.max(0, cur + k.sign * num(p.qty)) + unit + " にします"));
+      if (p.date < dk(new Date())) li.push(el("li", {}, dLabel(p.date) + " の動きとして記録します"));
+    } else {
+      li.push(el("li", {}, "在庫の数は変わりません"));
+    }
+    $("pcDesc").replaceChildren(...li);
+    const go = $("pcGo");
+    go.textContent = fin ? k.short + "する" : "取消す";
+    go.className = "btn big " + (fin ? "primary" : "danger");
+    go.disabled = false;
+    $("pcModal").hidden = false;
+    setTimeout(() => $("pcCancel").focus(), 50);
+  }
+  function closePlanConfirm() { $("pcModal").hidden = true; state.pc = null; }
+  async function runPlanConfirm() {
+    const pc = state.pc; if (!pc) return;
+    $("pcGo").disabled = true;
+    closePlanConfirm();
+    if (pc.action === "finish") await finishPlan(pc.p); else await cancelPlan(pc.p);
+  }
+  async function finishPlan(p) {
     const it = state.items.find((i) => i.id === p.itemId);
     if (!it) { toast("この品目は削除されています。取消にしてください"); return; }
     const cur = qtyOf(it);
@@ -2071,9 +2115,7 @@ h1 { font-size: 1.2rem; }
       toast(it.name + " を " + next + (it.unit || "") + " にしました（" + KIND[p.kind].done + (onPast ? "・" + dLabel(p.date) + " の動きとして記録" : "") + "）");
     } catch (e) { writeFailed(e); }
   }
-  async function cancelPlan(p, btn) {
-    if (needName()) return;
-    if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "本当に取消す"; return; }
+  async function cancelPlan(p) {
     try {
       await w(state.db.collection("plans").doc(p.id).update({ status: "cancel", doneAt: Date.now(), doneBy: state.me || null, doneByName: state.myName || "" }));
       toast("予定を取消しました");
@@ -2366,11 +2408,11 @@ h1 { font-size: 1.2rem; }
       pr.forEach((r) => {
         const p = r.p, k = KIND[p.kind], overdue = p.date < today;
         const fin = el("button", { class: "btn small" }, k.short);
-        fin.addEventListener("click", () => finishPlan(p, fin));
+        fin.addEventListener("click", () => openPlanConfirm(p, "finish"));
         const ed = el("button", { class: "btn small ghost" }, "直す");
         ed.addEventListener("click", () => openPlanForm(p));
         const can = el("button", { class: "btn small ghost" }, "取消");
-        can.addEventListener("click", () => cancelPlan(p, can));
+        can.addEventListener("click", () => openPlanConfirm(p, "cancel"));
         card.append(el("div", { class: "prow" + (overdue ? " overdue" : "") },
           // 左：日付・数量（狭いときは2段に折り返す）／右：ボタン
           el("div", { class: "pmain" },
@@ -2527,6 +2569,9 @@ h1 { font-size: 1.2rem; }
   $("esCancel").addEventListener("click", closeEventSite);
   $("esModal").addEventListener("click", (e) => { if (e.target === $("esModal")) closeEventSite(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("esModal").hidden) closeEventSite(); });
+  $("pcGo").addEventListener("click", runPlanConfirm);
+  $("pcCancel").addEventListener("click", closePlanConfirm);
+  $("pcModal").addEventListener("click", (e) => { if (e.target === $("pcModal")) closePlanConfirm(); });
   $("udGo").addEventListener("click", doUndo);
   $("udCancel").addEventListener("click", closeUndo);
   $("undoModal").addEventListener("click", (e) => { if (e.target === $("undoModal")) closeUndo(); });
@@ -2541,6 +2586,7 @@ h1 { font-size: 1.2rem; }
   $("psNew2").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); savePass(); } });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (!$("pcModal").hidden) closePlanConfirm();
     if (!$("undoModal").hidden) closeUndo();
     if (!$("passModal").hidden) closePass();
   });
