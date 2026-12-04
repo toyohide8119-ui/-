@@ -140,6 +140,25 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---- 予定の通知 ----
+    // 通知を送るための鍵の公開部分（GitHub の自動実行が書く。アプリが読む）
+    match /config/vapidPub {
+      allow read: if true;
+      allow write: if false;
+    }
+    // 通知を受け取る端末。番号は届け先から作るので、その端末にしか分からない。だれも読めない
+    match /pushSubs/{id} {
+      allow read: if false;
+      allow create, update: if id.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['endpoint', 'p256dh', 'auth', 'me', 'name', 'at'])
+        && str(request.resource.data.endpoint, 1000) && request.resource.data.endpoint.matches('^https://.+')
+        && str(request.resource.data.p256dh, 200) && str(request.resource.data.auth, 100)
+        && (request.resource.data.me == null || str(request.resource.data.me, 40))
+        && str(request.resource.data.name, 20)
+        && request.resource.data.at is number;
+      allow delete: if true;
+    }
+
     match /undoLog/{id} {
       allow read: if false;
       allow create: if request.resource.data.keys().hasOnly(['proof', 'at', 'by', 'byName', 'what'])

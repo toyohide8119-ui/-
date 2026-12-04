@@ -1,6 +1,6 @@
 // アプリの画面を端末に保存して、電波が弱くても開けるようにします。
 // 在庫データ自体は Firebase が端末に保存・同期します。
-const CACHE = "zaiko-v30-3";
+const CACHE = "zaiko-v31-0";
 const SHELL = ["./", "index.html", "help.html", "firebase-config.js", "manifest.webmanifest", "icon.svg", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -26,4 +26,22 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request).then((r) => r || caches.match("./")))
   );
+});
+
+// 予定の通知：GitHub の自動実行（tools/notify）から届いたら、通知を出す
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(self.registration.showNotification(d.title || "みんなの在庫帳", {
+    body: d.body || "", tag: d.tag || "zaiko", icon: "icon-192.png", badge: "icon-192.png",
+  }));
+});
+// 通知を押したら、アプリを開く（開いていれば前に出す）
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL("./", self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ws) => {
+    const w = ws.find((c) => c.url.startsWith(url));
+    return w ? w.focus() : self.clients.openWindow(url);
+  }));
 });

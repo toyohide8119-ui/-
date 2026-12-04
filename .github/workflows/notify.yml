@@ -1,0 +1,45 @@
+name: 予定の通知
+
+# 5分ごとに新しい予定を確かめて、通知をオンにした端末に知らせる（GitHub の都合で数分〜15分ほど遅れることがある）
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # 自動実行が止まらないようにする（下の「止まらないように」）
+
+concurrency:
+  group: notify
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/notify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/notify/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: tools/notify
+      - run: node notify.js
+        working-directory: tools/notify
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # 止まらないように：公開リポジトリの自動実行は、60日間リポジトリに動きがないと GitHub に止められる。
+      # 1時間に1回くらい、この自動実行を「有効」にし直しておく
+      - name: 止まらないように
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%M)" \< "05" ]; then
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/notify.yml/enable" && echo "有効にし直しました" || echo "有効にし直せませんでした"
+          fi

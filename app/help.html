@@ -183,6 +183,17 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
   <figure class="small"><img src="help/undo.jpg" alt="訂正の画面" width="358" height="336" loading="lazy"><figcaption>パスコードを入れて「訂正する」</figcaption></figure>
   <div class="tip"><b>訂正用パスコード</b>：訂正できるのは、パスコードを知っている人だけです。最初に一度、最近の済み・取消のいちばん下の <u>訂正用パスコード</u> から決めてください（数字4〜8けた）。訂正を任せる人にだけ教えてください。変えるときも同じところから、今のパスコードを入れて変えられます。<br>「取消」にした予定は訂正できません。もう一度予定を追加してください。</div>
 
+  <h3 id="notify">新しい予定を通知で受け取る</h3>
+  <p>【予定】のいちばん下の「予定の通知」で <span class="btnlike pri">新しい予定を通知で受け取る</span> を押すと、ほかの人が予定を追加したときに、その端末に通知が届きます。</p>
+  <ul>
+    <li>通知が届くまで、<b>数分〜15分ほど</b>かかることがあります。</li>
+    <li>自分で追加した予定は、自分の端末には届きません。</li>
+    <li>通知を押すと、アプリが開きます。</li>
+    <li>端末ごとの設定です。スマホとパソコンの両方で受け取るときは、それぞれでオンにしてください。</li>
+  </ul>
+  <figure class="small"><img src="help/notify.jpg" alt="予定の通知の欄" width="340" height="191" loading="lazy"><figcaption>オンにすると「試しに通知を出す」「通知をやめる」に変わります</figcaption></figure>
+  <div class="tip"><b>iPhone のとき</b>：先にこのアプリを<a href="#first">ホーム画面に追加</a>して、<b>ホーム画面のアイコンから開いて</b>からオンにしてください（Safari のままでは受け取れません。iOS 16.4 以上）。オンにするときに「通知を許可」を聞かれたら「許可」を押します。</div>
+
   <h2 id="list" class="list">4. 在庫一覧</h2>
   <figure><img src="help/list.jpg" alt="在庫一覧の画面" width="390" height="700" loading="lazy"><figcaption>在庫一覧</figcaption></figure>
   <table>
@@ -273,6 +284,8 @@ dl.qa dd::before { content: "A. "; margin-left: -1.6em; color: var(--ok); font-w
     <dd>反対の操作で戻してください（出庫しすぎたら入庫する）。数がよく分からなくなったら、テンキーの「数を直す」で正しい数に合わせられます。</dd>
     <dt>まちがえて予定を「出庫」「製造」にした</dt>
     <dd>訂正用パスコードを知っている人に、<a href="#undo">訂正</a>をお願いしてください。予定に戻り、在庫の数と記録も元に戻ります。</dd>
+    <dt>予定の通知が届かない</dt>
+    <dd>「予定の通知」で「試しに通知を出す」を押して、通知が出るか確かめてください。出ないときは、端末の設定（iPhone は「設定」→「通知」→「在庫帳」）で通知を許可してください。自分で追加した予定は届きません。届くまで15分ほどかかることもあります。</dd>
     <dt>訂正用パスコードを忘れた</dt>
     <dd>アプリからは見ることも消すこともできません。アプリを管理している人が、Firebase の画面（Firestore Database）で <b>config</b> の中の <b>undo</b> と <b>undoPub</b> を削除すると、もう一度決め直せます。</dd>
   </dl>

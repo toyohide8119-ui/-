@@ -1,0 +1,10 @@
+{
+  "name": "zaiko-notify",
+  "private": true,
+  "description": "みんなの在庫帳：新しい予定をスマホに通知する（GitHub Actions から5分ごとに動く）",
+  "type": "commonjs",
+  "dependencies": {
+    "firebase-admin": "12.7.0",
+    "web-push": "3.6.7"
+  }
+}
