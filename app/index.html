@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.7</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.8</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1924,7 +1924,9 @@ h1 { font-size: 1.2rem; }
     if (!c.open || !inp) return;
     // キーボードが出ているときだけ低くする。出ていないときは画面の6割まで広げる（10件ほど見える）
     const vv = window.visualViewport, H = window.innerHeight;
-    const kb = !!vv && vv.height < H - 80;
+    // 文字を入れる欄を触っていないときは、キーボードは出ていないものとして扱う（iPhone で閉じる途中の値に引きずられないように）
+    const typing = /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "");
+    const kb = typing && !!vv && vv.height < H - 80;
     const bottom = kb ? vv.offsetTop + vv.height : H;
     const room = bottom - inp.getBoundingClientRect().bottom - 50;
     list.style.maxHeight = Math.round(Math.max(kb ? 96 : 300, Math.min(H * 0.6, room))) + "px";
