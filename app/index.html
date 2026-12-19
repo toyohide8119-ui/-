@@ -487,7 +487,7 @@ h1 { font-size: 1.2rem; }
 #pPlaceLbl { display: block; }
 .pmemo-l .opt { font-size: .72rem; margin-left: 4px; }
 .dropdown { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); overflow: hidden; }
-.sites { max-height: 15.5em; overflow-y: auto; overscroll-behavior: contain; }
+.sites { max-height: 60vh; overflow-y: auto; overscroll-behavior: contain; }
 .site { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); padding: 11px 14px; font-size: 1rem; text-align: left; cursor: pointer; }
 .site span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .site small { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: var(--muted); }
@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.5</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.6</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1922,10 +1922,12 @@ h1 { font-size: 1.2rem; }
     if (!c) { comboList().forEach(fitDropdown); return; }
     const list = $(c.list), inp = $(c.inp);
     if (!c.open || !inp) return;
-    const vv = window.visualViewport;
-    const bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    // キーボードが出ているときだけ低くする。出ていないときは画面の6割まで広げる（10件ほど見える）
+    const vv = window.visualViewport, H = window.innerHeight;
+    const kb = !!vv && vv.height < H - 80;
+    const bottom = kb ? vv.offsetTop + vv.height : H;
     const room = bottom - inp.getBoundingClientRect().bottom - 50;
-    list.style.maxHeight = Math.max(96, Math.min(260, room)) + "px";
+    list.style.maxHeight = Math.round(Math.max(kb ? 96 : 300, Math.min(H * 0.6, room))) + "px";
   }
   // キーボードが閉じる途中や画面が動いたあとも、一覧の高さを測り直す（▼を押したときに低いままにならないように）
   if (window.visualViewport) ["resize", "scroll"].forEach((t) => window.visualViewport.addEventListener(t, () => fitDropdown()));
@@ -1935,7 +1937,7 @@ h1 { font-size: 1.2rem; }
     c.open = open; c.filter = false;
     if (!open) c.editing = false;
     renderCombo(c);
-    if (open) setTimeout(() => fitDropdown(c), 450);
+    if (open) [450, 1000].forEach((ms) => setTimeout(() => fitDropdown(c), ms));
   }
   function openSites(open) { comboList().forEach((c) => openCombo(c, open && c === CS)); }
   function pickName(c, n) {
