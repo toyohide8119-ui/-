@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.3</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.4</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -2674,7 +2674,7 @@ h1 { font-size: 1.2rem; }
     $(c.edit).addEventListener("click", () => { c.editing = !c.editing; renderCombo(c); });
     document.addEventListener("pointerdown", (e) => { if (c.open && !$(c.wrap).contains(e.target)) openCombo(c, false); });
   });
-  // 漢字の変換を決めたときなどに、iPhone が自分で画面を動かして入力中の欄が上に隠れたら、すぐ欄を画面の上に戻す。
+  // 予定を追加の入力中（数量・取引業者・現場名など）に、iPhone が自分で画面を動かして欄が上に隠れたら、すぐ欄を画面の上に戻す。
   // 指で画面を動かしているとき（と、その後の慣性の間）は戻さない。
   let touchUntil = 0, fixTimer = 0;
   document.addEventListener("touchstart", () => { touchUntil = Infinity; }, { passive: true });
@@ -2682,10 +2682,10 @@ h1 { font-size: 1.2rem; }
   const keepComboVisible = () => {
     clearTimeout(fixTimer);
     fixTimer = setTimeout(() => {
-      const c = comboList().find((o) => document.activeElement === $(o.inp));
-      if (!c || Date.now() < touchUntil || !matchMedia("(pointer: coarse)").matches) return;
+      const a = document.activeElement;
+      if (!a || a.tagName !== "INPUT" || !$("pForm").contains(a) || Date.now() < touchUntil || !matchMedia("(pointer: coarse)").matches) return;
       const vv = window.visualViewport;
-      const top = $(c.inp).getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
+      const top = a.getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
       if (top < 0) window.scrollTo({ top: window.scrollY + top - 32 });
     }, 60);
   };
