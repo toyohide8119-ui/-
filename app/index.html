@@ -350,6 +350,7 @@ h1 { font-size: 1.2rem; }
 #pForm.editing { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* 最近の済み・取消 */
 #pDone { display: block; }
+.dmore { display: block; width: 100%; margin-top: 8px; }
 .drow { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
 .drow:first-child { border-top: 0; padding-top: 2px; }
 .ddate { font-weight: 700; white-space: nowrap; font-size: .85rem; }
@@ -723,7 +724,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.8</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.9</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -830,7 +831,7 @@ h1 { font-size: 1.2rem; }
   const $ = (id) => document.getElementById(id);
   const state = {
     open: new Set(),
-    plans: [], plansRecent: [], plansRecentSub: false, sites: new Map(), sitesSub: false, sitesEdit: false, sitesOpen: false, planItem: "", planKind: "out", reorder: false,
+    plans: [], plansRecent: [], plansRecentSub: false, sites: new Map(), sitesSub: false, sitesEdit: false, sitesOpen: false, planItem: "", planKind: "out", reorder: false, doneShow: 10,
     items: [], filter: "all", q: "", cat: "", group: (() => { try { return localStorage.getItem("zaiko.group") || ""; } catch { return ""; } })(),
     db: null, me: null, myName: "", canWrite: true, editing: null,
     pending: new Map(), timers: new Map(), writing: new Set(),
@@ -2443,7 +2444,9 @@ h1 { font-size: 1.2rem; }
 
     const recent = state.plansRecent.filter((p) => !state.planItem || p.itemId === state.planItem).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : num(b.doneAt) - num(a.doneAt)));
     $("pDonePanel").hidden = !recent.length;
-    $("pDone").replaceChildren(...recent.map((p) => {
+    // 直近10件だけ出し、残りはたたむ。「次の10件」で10件ずつ増やす
+    const shown = recent.slice(0, state.doneShow), rest = recent.length - shown.length;
+    $("pDone").replaceChildren(...shown.map((p) => {
       const done = p.status === "done", unit = p.unit || "";
       return el("div", { class: "drow" + (done ? "" : " cancel") },
         el("div", { class: "ddate" }, dLabel(p.date, true)),
@@ -2455,7 +2458,8 @@ h1 { font-size: 1.2rem; }
         el("div", { class: "dend" },
           el("span", { class: "dres " + (done ? "done" : "cancel") }, done ? KIND[p.kind].done : "取消"),
           done && state.canWrite ? el("button", { class: "linkbtn", type: "button", "aria-label": p.name + " の" + KIND[p.kind].short + "を訂正", onclick: () => openUndo(p) }, "訂正") : null));
-    }));
+    }), ...(rest > 0 ? [el("button", { class: "btn dmore", type: "button", onclick: () => { state.doneShow += 10; renderPlans(); } },
+      "次の" + Math.min(10, rest) + "件を表示（残り" + rest + "件）")] : []));
   }
 
   async function del() {
@@ -2703,7 +2707,7 @@ h1 { font-size: 1.2rem; }
   if (window.visualViewport) visualViewport.addEventListener("scroll", keepComboVisible);
   $("pSave").addEventListener("click", savePlan);
   document.querySelectorAll("#pKind button").forEach((b) => b.addEventListener("click", () => setPlanKind(b.dataset.kind)));
-  $("pItem").addEventListener("change", (e) => { state.planItem = e.target.value; renderPlans(); });
+  $("pItem").addEventListener("change", (e) => { state.planItem = e.target.value; state.doneShow = 10; renderPlans(); });
   // PC の Enter：数量 → 取引業者 →（よみ）→ 現場名 →（よみ）→ 登録。現場名は空のままでも登録できる。
   // 漢字変換を決める Enter では動かない
   const imeEnter = (e) => e.isComposing || e.keyCode === 229;
