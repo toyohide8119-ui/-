@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.4</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.5</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1927,12 +1927,15 @@ h1 { font-size: 1.2rem; }
     const room = bottom - inp.getBoundingClientRect().bottom - 50;
     list.style.maxHeight = Math.max(96, Math.min(260, room)) + "px";
   }
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", () => fitDropdown());
+  // キーボードが閉じる途中や画面が動いたあとも、一覧の高さを測り直す（▼を押したときに低いままにならないように）
+  if (window.visualViewport) ["resize", "scroll"].forEach((t) => window.visualViewport.addEventListener(t, () => fitDropdown()));
+  window.addEventListener("scroll", () => fitDropdown(), { passive: true });
   function openCombo(c, open) {
     if (open) comboList().forEach((o) => { if (o !== c && o.open) { o.open = false; o.editing = false; renderCombo(o); } });
     c.open = open; c.filter = false;
     if (!open) c.editing = false;
     renderCombo(c);
+    if (open) setTimeout(() => fitDropdown(c), 450);
   }
   function openSites(open) { comboList().forEach((c) => openCombo(c, open && c === CS)); }
   function pickName(c, n) {
@@ -2660,17 +2663,19 @@ h1 { font-size: 1.2rem; }
       if (e.key === "Escape") { e.preventDefault(); openCombo(c, false); inp.focus(); }
     });
     // スマホ：欄を触ったら、その欄を画面の上の方に置く（キーボードと候補一覧の場所を空け、iPhone の自動スクロールで飛ばないように）
-    inp.addEventListener("focus", () => {
+    // ▼で一覧を開いたときも同じように上に置き、一覧の高さを確保する
+    const lift = (ok) => {
       if (!matchMedia("(pointer: coarse)").matches) return;
       setTimeout(() => {
-        if (document.activeElement !== inp) return;
+        if (!ok()) return;
         const vv = window.visualViewport;
         const top = inp.closest(".pmemo-l").getBoundingClientRect().top - (vv ? vv.offsetTop : 0);
         if (Math.abs(top - 8) > 4) window.scrollTo({ top: window.scrollY + top - 8 });
         fitDropdown(c);
       }, 350);
-    });
-    $(c.drop).addEventListener("click", () => { openCombo(c, !c.open); if (!c.open) inp.focus(); });
+    };
+    inp.addEventListener("focus", () => lift(() => document.activeElement === inp));
+    $(c.drop).addEventListener("click", () => { openCombo(c, !c.open); if (!c.open) inp.focus(); else lift(() => c.open); });
     $(c.edit).addEventListener("click", () => { c.editing = !c.editing; renderCombo(c); });
     document.addEventListener("pointerdown", (e) => { if (c.open && !$(c.wrap).contains(e.target)) openCombo(c, false); });
   });
