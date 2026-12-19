@@ -723,7 +723,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.6</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.7</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -2677,7 +2677,8 @@ h1 { font-size: 1.2rem; }
       }, 350);
     };
     inp.addEventListener("focus", () => lift(() => document.activeElement === inp));
-    $(c.drop).addEventListener("click", () => { openCombo(c, !c.open); if (!c.open) inp.focus(); else lift(() => c.open); });
+    // ▼では画面を動かさない（一覧は欄の下の空いている所に広げる）
+    $(c.drop).addEventListener("click", () => { openCombo(c, !c.open); if (!c.open) inp.focus(); });
     $(c.edit).addEventListener("click", () => { c.editing = !c.editing; renderCombo(c); });
     document.addEventListener("pointerdown", (e) => { if (c.open && !$(c.wrap).contains(e.target)) openCombo(c, false); });
   });
