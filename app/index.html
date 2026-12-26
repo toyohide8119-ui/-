@@ -234,6 +234,10 @@ td .unit { color: var(--muted); font-size: .8rem; margin-left: 2px; }
 .daytbl th, .daytbl td { white-space: nowrap; padding-inline: 5px; }
 .daytbl td .unit { font-size: .75rem; margin-left: 1px; }
 .daytbl th:first-child, .daytbl td:first-child { min-width: 0; padding-left: 0; }
+/* 日ごとの記録：スマホの幅に収める（全体の th:first-child の min-width を打ち消し、見出し「その日の終わり」は折り返す） */
+.endtbl th, .endtbl td { padding-inline: 6px; }
+.endtbl th:first-child, .endtbl td:first-child { min-width: 0; padding-left: 0; white-space: nowrap; }
+.endtbl thead th:last-child { white-space: normal; }
 .daytbl .nm { text-align: left; width: 100%; }
 .daytbl .nm > span { display: block; }
 .daytbl .site-note .np { display: block; }
@@ -724,7 +728,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.9</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.10</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -1662,6 +1666,9 @@ h1 { font-size: 1.2rem; }
       if (num(h.at) > b.at) { b.at = num(h.at); b.end = num(h.endQty); }
     });
     const days = keys.map((k) => map.get(k));
+    // その日の終わり＝今の在庫から「その日より後の増減」を引いた数。保存した数は、前の日付に記録した分（予定の出庫など）で
+    // あとの日がずれるので使わない。品目を消したときだけ、保存した数を使う。
+    if (item) { let q = num(item.qty); for (let i = days.length - 1; i >= 0; i--) { days[i].end = Math.max(0, q); q -= days[i].inc - days[i].dec; } }
     const tInc = days.reduce((a, d) => a + d.inc, 0), tDec = days.reduce((a, d) => a + d.dec, 0);
     const net = tInc - tDec;
     const u = unit ? el("span", { class: "u" }, unit) : null;
@@ -1708,7 +1715,7 @@ h1 { font-size: 1.2rem; }
       $("hTblTitle").textContent = "日ごとの記録";
       const body = keys.map((k, i) => [k, days[i]]).filter(([, d]) => d.inc || d.dec).reverse()
         .map(([k, d]) => el("tr", {}, el("td", {}, dLabel(k, true)), td(d.inc ? "+" + d.inc : "0"), td(d.dec ? "−" + d.dec : "0"), td(d.end == null ? "–" : d.end, unit)));
-      tbl.replaceChildren(el("table", {},
+      tbl.replaceChildren(el("table", { class: "endtbl" },
         el("thead", {}, el("tr", {}, el("th", {}, "日付"), el("th", {}, "増えた"), el("th", {}, "減った"), el("th", {}, "その日の終わり"))),
         el("tbody", {}, ...body)));
     } else {
