@@ -728,7 +728,7 @@ h1 { font-size: 1.2rem; }
     <datalist id="knownNames"></datalist>
   </section>
   </div>
-  <p class="ver"><a href="help.html">使い方</a>　Ver.31.10</p>
+  <p class="ver"><a href="help.html">使い方</a>　Ver.31.11</p>
 </div>
 <div class="modal" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="nmTitle">
   <div class="sheet">
@@ -840,7 +840,7 @@ h1 { font-size: 1.2rem; }
     db: null, me: null, myName: "", canWrite: true, editing: null,
     pending: new Map(), timers: new Map(), writing: new Set(),
     view: "plan", hist: [], histMine: new Map(), histChain: new Map(), hDays: 30, hItem: "",
-    histLoaded: false, histSubDays: 0, histUnsub: null,
+    histLoaded: false, histFrom: "", histUnsub: null,
     ev: [], evLoaded: false, evDate: "", evSubDate: "", evUnsub: null,
   };
 
@@ -1309,12 +1309,14 @@ h1 { font-size: 1.2rem; }
 
   // Subscribe only to what the open screen needs (keeps reads inside the free tier).
   function subscribeHist() {
-    if (!state.db || state.histSubDays === state.hDays) return;
-    if (state.histUnsub) state.histUnsub();
-    state.histSubDays = state.hDays;
-    state.histLoaded = false;
     const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (state.hDays - 1));
-    state.histUnsub = state.db.collection("history").where("date", ">=", dk(d)).onSnapshot((snap) => {
+    // 前の日の動きを見るときは、その日より後の増減もそろうように、その日から読む（変更後の数を今の在庫から逆算するため）
+    const from = [dk(d), state.evDate].sort()[0];
+    if (!state.db || state.histFrom === from) return;
+    if (state.histUnsub) state.histUnsub();
+    state.histFrom = from;
+    state.histLoaded = false;
+    state.histUnsub = state.db.collection("history").where("date", ">=", from).onSnapshot((snap) => {
       state.hist = snap.docs.map((x) => ({ id: x.id, ...x.data() }));
       state.histLoaded = true;
       renderHist();
@@ -1472,15 +1474,34 @@ h1 { font-size: 1.2rem; }
 
   // 「出庫：A社／現場：B」は、現場を2行目に分けて読みやすく
   const noteParts = (t) => { const i = t.indexOf("／現場："); return i < 0 ? [t] : [t.slice(0, i), el("span", { class: "np" }, t.slice(i + 1))]; };
+  // その日の終わりの数＝今の在庫から、その日より後の増減を引いた数。品目が消えている・記録を読み込み中なら null
+  function endOfDay(itemId, date) {
+    const it = state.items.find((i) => i.id === itemId);
+    if (!it || !state.histLoaded || state.histFrom > date) return null;
+    let q = num(it.qty);
+    state.hist.forEach((h) => { if (h.itemId === itemId && h.date > date) q -= num(h.inc) - num(h.dec); });
+    return q;
+  }
   function renderDay() {
     if (state.view !== "hist") return;
     subscribeEvents();
+    subscribeHist();
     const today = dk(new Date());
     $("evDate").max = today;
     if ($("evDate").value !== state.evDate) $("evDate").value = state.evDate;
     const single = state.hItem || null;
     const item = single ? state.items.find((i) => i.id === single) : null;
-    const evs = state.ev.filter((e) => !single || e.itemId === single);
+    // 「変更後」は、押したときの数ではなく、その日の終わりから逆にたどった数にする（前の日付に記録した分があっても在庫と合う）
+    const evs = state.ev.filter((e) => !single || e.itemId === single).map((e) => ({ ...e }));
+    const ends = new Map();
+    for (let i = evs.length - 1; i >= 0; i--) {
+      const e = evs[i];
+      if (!ends.has(e.itemId)) ends.set(e.itemId, endOfDay(e.itemId, state.evDate));
+      const q = ends.get(e.itemId);
+      if (q == null) continue;
+      e.qty = Math.max(0, q);
+      ends.set(e.itemId, q - num(e.delta));
+    }
     const unit = single ? (item ? item.unit : (evs[0] && evs[0].unit)) || "" : "";
     const label = state.evDate === today ? "今日" : dLabel(state.evDate, true);
     $("dayTitle").textContent = label + "の動き" + (single ? "（" + (item ? item.name : (evs[0] && evs[0].name) || "") + "）" : "");
